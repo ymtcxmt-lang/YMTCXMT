@@ -6,7 +6,7 @@ import { Coins, LayoutDashboard, MessageSquareText } from 'lucide-react';
 
 const ITEMS = [
   { href: '/dashboard', label: 'Overview & Ledger', icon: LayoutDashboard },
-  { href: '/dashboard/buy-tokens', label: 'Buy Tokens', icon: Coins },
+  { href: '/dashboard/buy-tokens', label: 'Buy Shares', icon: Coins },
   { href: '/dashboard/requests', label: 'My Requests', icon: MessageSquareText },
 ];
 

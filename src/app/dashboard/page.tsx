@@ -88,7 +88,7 @@ export default async function DashboardPage({
             <div className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs">
               <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
                 <Coins size={15} className="text-[var(--blue-600)]" />
-                Available Tokens
+                Available Shares
               </div>
               <div className="font-mono text-3xl font-extrabold text-[var(--navy-950)]">
                 {profile?.token_balance ?? 0}
@@ -97,7 +97,7 @@ export default async function DashboardPage({
             <div className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs">
               <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--muted)] uppercase">
                 <Coins size={15} className="text-amber-600" />
-                Held Tokens
+                Held Shares
               </div>
               <div className="font-mono text-3xl font-extrabold text-[var(--navy-950)]">
                 {profile?.held_tokens ?? 0}
@@ -120,13 +120,13 @@ export default async function DashboardPage({
               <h2 className="m-0 text-xl font-extrabold text-[var(--navy-950)]">Payment Requests</h2>
               <Link href="/dashboard/buy-tokens" className="btn btn-primary btn-sm">
                 <Coins size={15} />
-                Buy Tokens
+                Buy Shares
               </Link>
             </div>
 
             {!payments || payments.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-[var(--muted)]">
-                No payment proofs submitted yet. Click <strong>Buy Tokens</strong> to top up your wallet.
+                No payment proofs submitted yet. Click <strong>Buy Shares</strong> to top up your wallet.
               </div>
             ) : (
               <>
@@ -139,7 +139,7 @@ export default async function DashboardPage({
                         <th className="px-4 py-3.5">Amount</th>
                         <th className="px-4 py-3.5">TxID / UTR</th>
                         <th className="px-4 py-3.5">Status</th>
-                        <th className="px-4 py-3.5">Tokens / Note</th>
+                        <th className="px-4 py-3.5">Shares / Note</th>
                         <th className="px-4 py-3.5">Proof</th>
                       </tr>
                     </thead>
@@ -160,7 +160,7 @@ export default async function DashboardPage({
                           </td>
                           <td className="px-4 py-3.5 text-xs">
                             {p.status === 'approved' && (
-                              <strong className="font-mono text-emerald-700">+{p.approved_tokens} tokens</strong>
+                              <strong className="font-mono text-emerald-700">+{p.approved_tokens} shares</strong>
                             )}
                             {p.status === 'rejected' && (
                               <span className="text-red-700">{p.reject_reason || 'Rejected'}</span>
@@ -202,16 +202,16 @@ export default async function DashboardPage({
             )}
           </section>
 
-          {/* Full Token Ledger */}
+          {/* Full Share Ledger */}
           <section>
             <div className="mb-4 flex items-center gap-2">
               <History size={18} className="text-[var(--blue-600)]" />
-              <h2 className="m-0 text-xl font-extrabold text-[var(--navy-950)]">Token History (Ledger)</h2>
+              <h2 className="m-0 text-xl font-extrabold text-[var(--navy-950)]">Share History (Ledger)</h2>
             </div>
 
             {!ledger || ledger.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-[var(--muted)]">
-                No token transactions recorded yet.
+                No share transactions recorded yet.
               </div>
             ) : (
               <>

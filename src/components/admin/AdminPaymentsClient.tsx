@@ -67,7 +67,7 @@ export function AdminPaymentsClient({ initialRows }: { initialRows: AdminPayment
       } else {
         setFeedback({
           type: 'ok',
-          msg: action === 'approve' ? 'Payment approved and tokens credited!' : 'Payment rejected with reason.',
+          msg: action === 'approve' ? 'Payment approved and shares credited!' : 'Payment rejected with reason.',
         });
         router.refresh();
       }
@@ -148,7 +148,7 @@ export function AdminPaymentsClient({ initialRows }: { initialRows: AdminPayment
                 <div className="grid gap-3 border-t border-[var(--border)] pt-4 md:grid-cols-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <label htmlFor={`tok-${row.id}`} className="text-xs font-bold text-[var(--ink)]">
-                      Tokens to credit:
+                      Shares to credit:
                     </label>
                     <input
                       id={`tok-${row.id}`}
@@ -191,7 +191,7 @@ export function AdminPaymentsClient({ initialRows }: { initialRows: AdminPayment
                 </div>
               ) : (
                 <div className="border-t border-[var(--border)] pt-3 text-xs text-[var(--muted)]">
-                  {row.status === 'approved' && `Approved & credited +${row.approved_tokens} tokens.`}
+                  {row.status === 'approved' && `Approved & credited +${row.approved_tokens} shares.`}
                   {row.status === 'rejected' && `Rejected reason: ${row.reject_reason}`}
                 </div>
               )}

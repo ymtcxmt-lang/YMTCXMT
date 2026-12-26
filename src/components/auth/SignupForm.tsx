@@ -96,7 +96,7 @@ export function SignupForm() {
           Check Your Email
         </h1>
         <p className="m-0 mb-6 text-sm leading-relaxed text-[var(--muted)]">
-          We sent a verification link to <strong>{email}</strong>. Verify your email, then sign in to view your dashboard and token wallet.
+          We sent a verification link to <strong>{email}</strong>. Verify your email, then sign in to view your dashboard and share wallet.
         </p>
         <Link href="/login" className="btn btn-primary">
           Go to Sign In
@@ -114,7 +114,7 @@ export function SignupForm() {
         Create Account
       </h1>
       <p className="m-0 mb-6 text-sm text-[var(--muted)]">
-        Required only when buying token packs or submitting online service requests.
+        Required only when buying share packs or submitting online service requests.
       </p>
 
       {error && (

@@ -52,7 +52,7 @@ export function NewRequestClient() {
         Submit a Problem
       </h2>
       <p className="m-0 mb-6 text-sm text-[var(--muted)]">
-        Describe your problem and attach a screenshot or file if needed. Standard charge: <strong>10 tokens per solved problem</strong>.
+        Describe your problem and attach a screenshot or file if needed. Standard charge: <strong>10 shares per solved problem</strong>.
       </p>
 
       {error && (

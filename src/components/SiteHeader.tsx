@@ -191,7 +191,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
 
                     <div className="mt-2.5 flex items-center gap-2">
                       <span className="badge badge-info font-mono">
-                        {profile.token_balance} Tokens
+                        {profile.token_balance} Shares
                       </span>
                       {profile.held_tokens > 0 && (
                         <span className="badge border border-amber-200 bg-amber-50 font-mono text-amber-800">
@@ -221,7 +221,7 @@ export function SiteHeader({ transparent = false }: SiteHeaderProps) {
                       className="flex min-h-[42px] items-center gap-2.5 rounded-lg px-3 font-semibold text-[var(--ink)] transition hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
                     >
                       <Coins size={16} />
-                      Buy Tokens
+                      Buy Shares
                     </Link>
                     <Link
                       href="/dashboard/requests"

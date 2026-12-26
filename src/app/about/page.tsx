@@ -6,7 +6,7 @@ import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: `Learn about ${SITE.name}, our semiconductor architecture reference hub, and transparent token-based technical support.`,
+  description: `Learn about ${SITE.name}, our semiconductor architecture reference hub, and transparent share-based technical support.`,
 };
 
 export default function AboutPage() {
@@ -25,7 +25,7 @@ export default function AboutPage() {
                 {SITE.name} brings together detailed semiconductor reference documentation—covering LPDDR6, LPDDR5, NVMe SSDs, RAM/DRAM, CPUs, and GPUs—alongside practical, pay-per-solution online technical assistance.
               </p>
               <p className="m-0">
-                Visitors can browse all educational guides and newsroom posts freely without creating an account. When direct problem-solving is needed, registered users purchase whole-number token credits and only spend tokens after approving a clear quote.
+                Visitors can browse all educational guides and newsroom posts freely without creating an account. When direct problem-solving is needed, registered users purchase whole-number share credits and only spend shares after approving a clear quote.
               </p>
               <p className="m-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
                 Editable company details placeholder: Add your founder story, operating hours, registration number, and regional coverage here. Address: <strong>{SITE.address}</strong>.

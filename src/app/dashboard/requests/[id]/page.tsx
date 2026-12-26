@@ -59,14 +59,14 @@ export default async function RequestDetailPage({ params }: { params: Promise<{ 
                 <Lock size={22} />
               </div>
               <h1 className="m-0 mb-2 text-2xl font-extrabold text-[var(--navy-950)]">
-                Chat Locked — 0 Tokens
+                Chat Locked — 0 Shares
               </h1>
               <p className="mx-auto m-0 mb-6 max-w-md text-sm text-[var(--muted)]">
-                Your wallet balance is <strong className="font-mono text-[var(--navy-950)]">0 tokens</strong>.
-                Please buy tokens to unlock and use live chat support.
+                Your wallet balance is <strong className="font-mono text-[var(--navy-950)]">0 shares</strong>.
+                Please buy shares to unlock and use live chat support.
               </p>
               <Link href="/dashboard/buy-tokens" className="btn btn-primary">
-                <Coins size={16} /> Buy Tokens
+                <Coins size={16} /> Buy Shares
               </Link>
             </div>
           ) : (

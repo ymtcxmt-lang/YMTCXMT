@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE.name}`,
   },
   description:
-    'Explore LPDDR6, LPDDR5, NVMe SSD, RAM/DRAM, CPU, and GPU architecture, newsroom updates, and token-based online technical support.',
+    'Explore LPDDR6, LPDDR5, NVMe SSD, RAM/DRAM, CPU, and GPU architecture, newsroom updates, and share-based online technical support.',
   metadataBase: new URL(SITE.url),
   icons: {
     icon: [

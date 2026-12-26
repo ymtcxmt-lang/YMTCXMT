@@ -209,7 +209,7 @@ export function AdminContentClient({
           Newsroom CMS ({posts.length})
         </button>
         <button type="button" onClick={() => setTab('packs')} className={`pill ${tab === 'packs' ? 'active' : ''}`}>
-          Token Packs ({packEdits.length})
+          Share Packs ({packEdits.length})
         </button>
         <button type="button" onClick={() => setTab('payments')} className={`pill ${tab === 'payments' ? 'active' : ''}`}>
           Payment Details
@@ -303,7 +303,7 @@ export function AdminContentClient({
         </div>
       )}
 
-      {/* Token Packs */}
+      {/* Share Packs */}
       {tab === 'packs' && (
         <div className="grid gap-5 md:grid-cols-2">
           {packEdits.map((pack, idx) => (
@@ -312,7 +312,7 @@ export function AdminContentClient({
               <div className="space-y-3">
                 <input value={pack.name} onChange={(e) => { const next = [...packEdits]; next[idx] = { ...pack, name: e.target.value }; setPackEdits(next); }} placeholder="Pack Name" className="min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-sm" />
                 <div className="grid grid-cols-3 gap-2">
-                  <input type="number" min="1" step="1" value={pack.tokens} onChange={(e) => { const next = [...packEdits]; next[idx] = { ...pack, tokens: Number(e.target.value) }; setPackEdits(next); }} placeholder="Tokens" className="min-h-[40px] rounded-lg border border-slate-300 px-2.5 font-mono text-sm" />
+                  <input type="number" min="1" step="1" value={pack.tokens} onChange={(e) => { const next = [...packEdits]; next[idx] = { ...pack, tokens: Number(e.target.value) }; setPackEdits(next); }} placeholder="Shares" className="min-h-[40px] rounded-lg border border-slate-300 px-2.5 font-mono text-sm" />
                   <input type="number" step="0.01" value={pack.price_usd} onChange={(e) => { const next = [...packEdits]; next[idx] = { ...pack, price_usd: Number(e.target.value) }; setPackEdits(next); }} placeholder="USD" className="min-h-[40px] rounded-lg border border-slate-300 px-2.5 font-mono text-sm" />
                   <input type="number" step="0.01" value={pack.price_inr ?? ''} onChange={(e) => { const next = [...packEdits]; next[idx] = { ...pack, price_inr: e.target.value ? Number(e.target.value) : null }; setPackEdits(next); }} placeholder="INR" className="min-h-[40px] rounded-lg border border-slate-300 px-2.5 font-mono text-sm" />
                 </div>
@@ -320,7 +320,7 @@ export function AdminContentClient({
                 <input value={pack.description} onChange={(e) => { const next = [...packEdits]; next[idx] = { ...pack, description: e.target.value }; setPackEdits(next); }} placeholder="Description" className="min-h-[40px] w-full rounded-lg border border-slate-300 px-3 text-sm" />
                 <label className="flex items-center gap-2 text-sm font-medium">
                   <input type="checkbox" checked={pack.is_active} onChange={(e) => { const next = [...packEdits]; next[idx] = { ...pack, is_active: e.target.checked }; setPackEdits(next); }} />
-                  Active (visible in Buy Tokens)
+                  Active (visible in Buy Shares)
                 </label>
               </div>
               <button type="button" disabled={busy} onClick={() => savePack(pack)} className="btn btn-primary btn-sm mt-4">
@@ -348,7 +348,7 @@ export function AdminContentClient({
                   </p>
                   <div className="space-y-3">
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[var(--ink)]">Coin / Token</label>
+                      <label className="mb-1 block text-xs font-bold text-[var(--ink)]">Crypto Coin</label>
                       <input
                         value={s.bank_account_name}
                         onChange={(e) => {

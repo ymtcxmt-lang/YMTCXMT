@@ -6,7 +6,7 @@ const adjustSchema = z.object({
   userId: z.string().uuid(),
   delta: z
     .number()
-    .int('Tokens must be a whole number.')
+    .int('Shares must be a whole number.')
     .refine((n) => n !== 0, 'Adjustment cannot be zero.')
     .refine((n) => Math.abs(n) <= 1_000_000, 'Adjustment out of allowed range.'),
   reason: z.string().trim().min(3, 'A clear reason is required.').max(400),

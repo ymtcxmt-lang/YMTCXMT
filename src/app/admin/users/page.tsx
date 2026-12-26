@@ -8,7 +8,7 @@ import { requireAdmin } from '@/lib/supabase/auth-guard';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Admin Users & Tokens',
+  title: 'Admin Users & Shares',
   robots: { index: false, follow: false },
 };
 
@@ -29,10 +29,10 @@ export default async function AdminUsersPage() {
           <div className="mb-6">
             <div className="section-kicker">Admin Panel</div>
             <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[var(--navy-950)]">
-              Users &amp; Wallet Tokens
+              Users &amp; Wallet Shares
             </h1>
             <p className="m-0 mt-1 text-sm text-[var(--muted)]">
-              Search users, review contact details and balances, and manually add or deduct tokens with a logged reason.
+              Search users, review contact details and balances, and manually add or deduct shares with a logged reason.
             </p>
           </div>
           <AdminNav />

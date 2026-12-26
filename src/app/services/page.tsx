@@ -9,29 +9,29 @@ import { PLACEHOLDER_SERVICES, PLACEHOLDER_TOKEN_PACKS } from '@/lib/content';
 export const metadata: Metadata = {
   title: 'Online Technical Services',
   description:
-    'Token-based online troubleshooting for software, storage, DRAM memory, CPU, and GPU issues. Pay only after reviewing a clear quote.',
+    'Share-based online troubleshooting for software, storage, DRAM memory, CPU, and GPU issues. Pay only after reviewing a clear quote.',
 };
 
 const STEPS = [
   {
     num: '01',
     title: 'Submit Problem',
-    text: 'Describe your issue with optional logs or screenshots. No tokens charged to review.',
+    text: 'Describe your issue with optional logs or screenshots. No shares charged to review.',
   },
   {
     num: '02',
     title: 'Hardware Check',
-    text: 'If it is a physical fault, we share a nearby repair center at zero token cost.',
+    text: 'If it is a physical fault, we share a nearby repair center at zero share cost.',
   },
   {
     num: '03',
-    title: 'Accept Token Quote',
-    text: 'For online fixes, you see the exact token quote first. Tokens are held only when you accept.',
+    title: 'Accept Share Quote',
+    text: 'For online fixes, you see the exact share quote first. Shares are held only when you accept.',
   },
   {
     num: '04',
     title: 'Resolved or Refunded',
-    text: 'Tokens deduct on completion. If cancelled or found to be hardware, held tokens return.',
+    text: 'Shares deduct on completion. If cancelled or found to be hardware, held shares return.',
   },
 ];
 
@@ -45,13 +45,13 @@ export default function ServicesPage() {
           <div className="site-container">
             <div className="max-w-3xl">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#DCEBFA] bg-[var(--blue-50)] px-3 py-1 text-xs font-bold tracking-wider text-[var(--blue-600)] uppercase">
-                Token-Based Online Support
+                Share-Based Online Support
               </div>
               <h1 className="m-0 mb-4 text-[clamp(28px,3.8vw,42px)] leading-tight font-extrabold tracking-tight text-[var(--navy-950)]">
                 Technical Services &amp; Problem Solving
               </h1>
               <p className="m-0 mb-6 text-base leading-relaxed text-[var(--muted)]">
-                Browse freely without login. When you need hands-on online assistance, create an account, top up tokens, and pay only for approved quotes.
+                Browse freely without login. When you need hands-on online assistance, create an account, top up shares, and pay only for approved quotes.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/dashboard/requests" className="btn btn-primary">
@@ -60,7 +60,7 @@ export default function ServicesPage() {
                 </Link>
                 <a href="#token-packs" className="btn btn-outline">
                   <Coins size={16} />
-                  View Token Packs
+                  View Share Packs
                 </a>
               </div>
             </div>
@@ -72,7 +72,7 @@ export default function ServicesPage() {
           <div className="site-container">
             <div className="mb-8">
               <div className="section-kicker">Transparent Workflow</div>
-              <h2 className="section-title">How Token-Based Support Works</h2>
+              <h2 className="section-title">How Share-Based Support Works</h2>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -141,14 +141,14 @@ export default function ServicesPage() {
           </div>
         </section>
 
-        {/* Starting Token Packs */}
+        {/* Starting Share Packs */}
         <section id="token-packs" className="py-14">
           <div className="site-container">
             <div className="mb-8 max-w-2xl">
               <div className="section-kicker">Wallet Credits</div>
-              <h2 className="section-title">Starting Token Packs</h2>
+              <h2 className="section-title">Starting Share Packs</h2>
               <p className="section-desc">
-                Tokens are whole numbers, non-transferable, and non-withdrawable. Final INR prices and payment details are editable by admin in Phase 3.
+                Shares are whole numbers, non-transferable, and non-withdrawable. Final INR prices and payment details are editable by admin in Phase 3.
               </p>
             </div>
 
@@ -160,7 +160,7 @@ export default function ServicesPage() {
                 >
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <h3 className="m-0 text-xl font-extrabold text-[var(--navy-950)]">{pack.name}</h3>
-                    <span className="badge badge-info font-mono">{pack.tokens} Tokens</span>
+                    <span className="badge badge-info font-mono">{pack.tokens} Shares</span>
                   </div>
                   <div className="mb-4 flex flex-wrap items-baseline gap-4">
                     <span className="text-3xl font-extrabold text-[var(--navy-950)]">{pack.priceUsd}</span>
@@ -176,7 +176,7 @@ export default function ServicesPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <ShieldCheck size={16} className="shrink-0 text-[var(--blue-600)]" />
-                      Full immutable token history inside dashboard (Phase 2–3)
+                      Full immutable share history inside dashboard (Phase 2–3)
                     </li>
                   </ul>
                   <Link href="/contact" className="btn btn-primary mt-auto w-full sm:w-fit">

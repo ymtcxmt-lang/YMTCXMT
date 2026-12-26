@@ -31,7 +31,7 @@ export async function GET() {
   const lines: string[] = [
     `# ${SITE.name}`,
     '',
-    '> Semiconductor & memory architecture reference hub (LPDDR6, LPDDR5, NVMe SSD, RAM/DRAM, CPU, GPU) with transparent token-based online technical support.',
+    '> Semiconductor & memory architecture reference hub (LPDDR6, LPDDR5, NVMe SSD, RAM/DRAM, CPU, GPU) with transparent share-based online technical support.',
     '',
     '## Products',
     ...PRODUCT_TABS.map(
@@ -39,7 +39,7 @@ export async function GET() {
     ),
     '',
     '## Services',
-    `- [All Online Services](${base}/services): Token-based troubleshooting and advisory overview.`,
+    `- [All Online Services](${base}/services): Share-based troubleshooting and advisory overview.`,
     ...PLACEHOLDER_SERVICES.map(
       (s) => `- [${s.title}](${base}/services/${s.slug}): ${s.summary}`
     ),
@@ -53,9 +53,9 @@ export async function GET() {
     '## Policies',
     `- [About](${base}/about): Overview of ${SITE.name}.`,
     `- [Contact](${base}/contact): General and technical inquiries.`,
-    `- [Terms of Service](${base}/terms): Token and account rules.`,
+    `- [Terms of Service](${base}/terms): Share and account rules.`,
     `- [Privacy Policy](${base}/privacy): Data handling and private storage protections.`,
-    `- [Refund Policy](${base}/refund-policy): Token holds, cancellations, and hardware referrals.`,
+    `- [Refund Policy](${base}/refund-policy): Share holds, cancellations, and hardware referrals.`,
     '',
   ];
 

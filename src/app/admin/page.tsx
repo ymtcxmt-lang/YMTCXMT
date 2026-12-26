@@ -73,7 +73,7 @@ export default async function AdminPage() {
                 href="/admin/users"
                 className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--navy-950)] transition hover:border-[var(--blue-500)] hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
               >
-                Manage Users &amp; Adjust Tokens →
+                Manage Users &amp; Adjust Shares →
               </Link>
               <Link
                 href="/admin/requests"

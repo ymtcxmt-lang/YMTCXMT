@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: SITE.name,
     short_name: SITE.name,
     description:
-      'Semiconductor architecture documentation (LPDDR6, LPDDR5, NVMe SSD, RAM/DRAM, CPU, GPU) and token-based online technical support.',
+      'Semiconductor architecture documentation (LPDDR6, LPDDR5, NVMe SSD, RAM/DRAM, CPU, GPU) and share-based online technical support.',
     start_url: '/',
     display: 'standalone',
     background_color: '#F8FAFC',

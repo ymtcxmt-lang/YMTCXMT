@@ -35,7 +35,7 @@ export default async function AdminRequestsPage() {
               Service Requests &amp; Quotes
             </h1>
             <p className="m-0 mt-1 text-sm text-[var(--muted)]">
-              Review problems, refer hardware faults at zero cost, send token quotes, or complete/refund held requests.
+              Review problems, refer hardware faults at zero cost, send share quotes, or complete/refund held requests.
             </p>
           </div>
           <AdminNav />

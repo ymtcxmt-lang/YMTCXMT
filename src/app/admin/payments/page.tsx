@@ -37,7 +37,7 @@ export default async function AdminPaymentsPage() {
               Payment Proof Verification
             </h1>
             <p className="m-0 mt-1 text-sm text-[var(--muted)]">
-              Approve each verified screenshot once and credit the exact whole-number token amount.
+              Approve each verified screenshot once and credit the exact whole-number share amount.
             </p>
           </div>
           <AdminNav />

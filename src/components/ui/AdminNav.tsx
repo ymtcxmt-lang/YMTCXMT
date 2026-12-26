@@ -7,7 +7,7 @@ import { CreditCard, FileEdit, LayoutDashboard, MapPin, MessageSquareText, Users
 const ITEMS = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
-  { href: '/admin/users', label: 'Users & Tokens', icon: Users },
+  { href: '/admin/users', label: 'Users & Shares', icon: Users },
   { href: '/admin/requests', label: 'Requests', icon: MessageSquareText },
   { href: '/admin/repair-centers', label: 'Repair Centers', icon: MapPin },
   { href: '/admin/content', label: 'Content & CMS', icon: FileEdit },

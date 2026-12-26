@@ -237,7 +237,7 @@ export function RequestThreadClient(props: RequestDetailProps) {
           type: 'ok',
           msg:
             action === 'accept'
-              ? 'Quote accepted! Tokens are now held safely until completion.'
+              ? 'Quote accepted! Shares are now held safely until completion.'
               : 'Quote rejected.',
         });
         router.refresh();
@@ -360,7 +360,7 @@ export function RequestThreadClient(props: RequestDetailProps) {
           <span>{feedback.msg}</span>
           {feedback.lowBalance && (
             <Link href="/dashboard/buy-tokens" className="btn btn-primary btn-sm">
-              <Coins size={14} /> Buy Tokens
+              <Coins size={14} /> Buy Shares
             </Link>
           )}
         </div>
@@ -374,7 +374,7 @@ export function RequestThreadClient(props: RequestDetailProps) {
             {props.productTopic && <span className="badge badge-info">{props.productTopic}</span>}
             {props.heldTokens > 0 && (
               <span className="badge border border-amber-200 bg-amber-50 font-mono text-amber-800">
-                {props.heldTokens} tokens held
+                {props.heldTokens} shares held
               </span>
             )}
           </div>
@@ -448,17 +448,17 @@ export function RequestThreadClient(props: RequestDetailProps) {
       {status === 'quoted' && props.quotedTokens && (
         <div className="rounded-2xl border border-[#DCEBFA] bg-[var(--blue-50)] p-6">
           <div className="mb-1 text-xs font-bold tracking-wider text-[var(--blue-600)] uppercase">
-            Token Quote Ready
+            Share Quote Ready
           </div>
           <h2 className="m-0 mb-2 text-xl font-extrabold text-[var(--navy-950)]">
-            {props.quotedTokens} Tokens to Resolve Online
+            {props.quotedTokens} Shares to Resolve Online
           </h2>
           {props.resolutionNote && (
             <p className="m-0 mb-4 text-sm text-[var(--body)]">{props.resolutionNote}</p>
           )}
           <p className="m-0 mb-4 text-xs text-[var(--muted)]">
-            Your available balance: <strong className="font-mono text-[var(--navy-950)]">{props.userBalance}</strong> tokens.
-            Tokens are held on accept, deducted on completion, and refunded if cancelled or hardware-referred.
+            Your available balance: <strong className="font-mono text-[var(--navy-950)]">{props.userBalance}</strong> shares.
+            Shares are held on accept, deducted on completion, and refunded if cancelled or hardware-referred.
           </p>
           <div className="flex flex-wrap gap-3">
             <button
@@ -468,7 +468,7 @@ export function RequestThreadClient(props: RequestDetailProps) {
               className="btn btn-primary btn-sm"
             >
               {quoteBusy ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={15} />}
-              Accept Quote &amp; Hold Tokens
+              Accept Quote &amp; Hold Shares
             </button>
             <button
               type="button"
@@ -480,7 +480,7 @@ export function RequestThreadClient(props: RequestDetailProps) {
             </button>
             {props.userBalance < props.quotedTokens && (
               <Link href="/dashboard/buy-tokens" className="btn btn-navy btn-sm">
-                <Coins size={15} /> Buy Tokens First
+                <Coins size={15} /> Buy Shares First
               </Link>
             )}
           </div>
@@ -491,7 +491,7 @@ export function RequestThreadClient(props: RequestDetailProps) {
       {status === 'hardware_referred' && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold tracking-wider text-emerald-800 uppercase">
-            <MapPin size={14} /> Physical Hardware Referral · 0 Tokens Charged
+            <MapPin size={14} /> Physical Hardware Referral · 0 Shares Charged
           </div>
           {props.resolutionNote && (
             <p className="m-0 mb-4 text-sm text-emerald-900">{props.resolutionNote}</p>

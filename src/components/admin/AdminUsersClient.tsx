@@ -39,7 +39,7 @@ export function AdminUsersClient({ users }: { users: AdminUserRow[] }) {
     if (!activeUser) return;
     const raw = Number(delta);
     if (!Number.isInteger(raw) || raw <= 0) {
-      setFeedback({ type: 'err', msg: 'Enter a positive whole number of tokens.' });
+      setFeedback({ type: 'err', msg: 'Enter a positive whole number of shares.' });
       return;
     }
     if (reason.trim().length < 3) {
@@ -61,11 +61,11 @@ export function AdminUsersClient({ users }: { users: AdminUserRow[] }) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setFeedback({ type: 'err', msg: data.error || 'Could not adjust tokens.' });
+        setFeedback({ type: 'err', msg: data.error || 'Could not adjust shares.' });
       } else {
         setFeedback({
           type: 'ok',
-          msg: `Updated ${activeUser.email}: ${mode === 'add' ? '+' : '-'}${raw} tokens.`,
+          msg: `Updated ${activeUser.email}: ${mode === 'add' ? '+' : '-'}${raw} shares.`,
         });
         setActiveUser(null);
         setReason('');
@@ -148,7 +148,7 @@ export function AdminUsersClient({ users }: { users: AdminUserRow[] }) {
                     }}
                     className="btn btn-outline btn-sm"
                   >
-                    Adjust Tokens
+                    Adjust Shares
                   </button>
                 </td>
               </tr>
@@ -180,13 +180,13 @@ export function AdminUsersClient({ users }: { users: AdminUserRow[] }) {
               }}
               className="btn btn-outline btn-sm w-full"
             >
-              Adjust Tokens
+              Adjust Shares
             </button>
           </div>
         ))}
       </div>
 
-      {/* Adjust Tokens Modal */}
+      {/* Adjust Shares Modal */}
       {activeUser && (
         <div
           className="fixed inset-0 z-[200] flex items-center justify-center bg-[#0B1A47]/70 p-4 backdrop-blur-sm"
@@ -199,10 +199,10 @@ export function AdminUsersClient({ users }: { users: AdminUserRow[] }) {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="m-0 mb-1 text-lg font-extrabold text-[var(--navy-950)]">
-              Adjust Wallet Tokens
+              Adjust Wallet Shares
             </h2>
             <p className="m-0 mb-4 text-xs text-[var(--muted)]">
-              {activeUser.full_name} ({activeUser.email}) · Current: <strong className="font-mono">{activeUser.token_balance}</strong> tokens
+              {activeUser.full_name} ({activeUser.email}) · Current: <strong className="font-mono">{activeUser.token_balance}</strong> shares
             </p>
 
             <div className="mb-4 grid grid-cols-2 gap-2">
@@ -223,7 +223,7 @@ export function AdminUsersClient({ users }: { users: AdminUserRow[] }) {
             </div>
 
             <div className="mb-4 flex flex-col gap-1.5">
-              <label htmlFor="adj-amt" className="text-sm font-semibold text-[var(--ink)]">Whole Tokens</label>
+              <label htmlFor="adj-amt" className="text-sm font-semibold text-[var(--ink)]">Whole Shares</label>
               <input
                 id="adj-amt"
                 type="number"

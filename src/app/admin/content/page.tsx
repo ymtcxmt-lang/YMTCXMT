@@ -42,7 +42,7 @@ export default async function AdminContentPage() {
               Content &amp; Newsroom CMS
             </h1>
             <p className="m-0 mt-1 text-sm text-[var(--muted)]">
-              Publish short blogs to <code>/newsroom</code>, edit token pack pricing, and update UPI/Bank/PayPal details.
+              Publish short blogs to <code>/newsroom</code>, edit share pack pricing, and update crypto wallet details.
             </p>
           </div>
           <AdminNav />

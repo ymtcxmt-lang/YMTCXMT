@@ -5,7 +5,7 @@ import { SITE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: `Terms governing public access, user accounts, token credits, and online support services at ${SITE.name}.`,
+  description: `Terms governing public access, user accounts, share credits, and online support services at ${SITE.name}.`,
 };
 
 export default function TermsPage() {
@@ -24,11 +24,11 @@ export default function TermsPage() {
             <div className="space-y-6 text-[15px] leading-relaxed text-[var(--body)]">
               <section>
                 <h2 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">1. Public Access &amp; Accounts</h2>
-                <p className="m-0">Public informational pages on {SITE.name} are accessible without login. Purchasing token packs or submitting service requests requires a verified account.</p>
+                <p className="m-0">Public informational pages on {SITE.name} are accessible without login. Purchasing share packs or submitting service requests requires a verified account.</p>
               </section>
               <section>
-                <h2 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">2. Token Rules</h2>
-                <p className="m-0">Tokens are whole-number service credits with no cash value outside this platform. Tokens cannot be withdrawn, sold, or transferred between user accounts.</p>
+                <h2 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">2. Share Rules</h2>
+                <p className="m-0">Shares are whole-number service credits with no cash value outside this platform. Shares cannot be withdrawn, sold, or transferred between user accounts.</p>
               </section>
               <section>
                 <h2 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">3. Payment Verification</h2>

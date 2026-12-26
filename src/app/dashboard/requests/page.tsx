@@ -42,14 +42,14 @@ export default async function DashboardRequestsPage() {
                 <Lock size={22} />
               </div>
               <h2 className="m-0 mb-2 text-xl font-extrabold text-[var(--navy-950)]">
-                Buy Tokens to Unlock Support Chat
+                Buy Shares to Unlock Support Chat
               </h2>
               <p className="mx-auto m-0 mb-6 max-w-md text-sm text-[var(--muted)]">
-                Your wallet currently has <strong className="font-mono text-[var(--navy-950)]">0 tokens</strong>.
-                Purchase tokens first to submit a problem and start live chat with our support team.
+                Your wallet currently has <strong className="font-mono text-[var(--navy-950)]">0 shares</strong>.
+                Purchase shares first to submit a problem and start live chat with our support team.
               </p>
               <Link href="/dashboard/buy-tokens" className="btn btn-primary">
-                <Coins size={16} /> Buy Tokens
+                <Coins size={16} /> Buy Shares
               </Link>
             </div>
           ) : (
@@ -81,7 +81,7 @@ export default async function DashboardRequestsPage() {
                     </div>
                     {chatLocked ? (
                       <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700">
-                        <Lock size={14} /> Buy Tokens to Open
+                        <Lock size={14} /> Buy Shares to Open
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-sm font-bold text-[var(--blue-600)]">

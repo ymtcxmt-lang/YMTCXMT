@@ -64,7 +64,7 @@ export function LoginForm() {
         Sign In
       </h1>
       <p className="m-0 mb-6 text-sm text-[var(--muted)]">
-        Access your wallet balance, token history, and service requests.
+        Access your wallet balance, share history, and service requests.
       </p>
 
       {error && (

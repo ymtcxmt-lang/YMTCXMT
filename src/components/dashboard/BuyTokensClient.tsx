@@ -55,7 +55,7 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
   const [selectedPackId, setSelectedPackId] = useState(packs[0]?.id || '');
   const [customTokens, setCustomTokens] = useState<number>(100);
 
-  // Derive unit rate from smallest active pack (defaults to $0.10/token = $1 for 10)
+  // Derive unit rate from smallest active pack (defaults to $0.10/share = $1 for 10)
   const usdRate = useMemo(() => {
     const basePack = packs.find((p) => p.tokens > 0);
     return basePack ? Number(basePack.price_usd) / basePack.tokens : 0.1;
@@ -176,14 +176,14 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
           Payment Submitted for Verification
         </h2>
         <p className="m-0 mx-auto mb-6 max-w-md text-sm leading-relaxed text-[var(--muted)]">
-          Your crypto transfer screenshot and TxHash are now <strong>Pending</strong> admin review. Once verified, tokens will appear in your wallet and ledger automatically.
+          Your crypto transfer screenshot and TxHash are now <strong>Pending</strong> admin review. Once verified, shares will appear in your wallet and ledger automatically.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/dashboard" className="btn btn-primary">
             View Status in Dashboard
           </Link>
           <button type="button" onClick={() => setSuccess(false)} className="btn btn-outline">
-            Buy More Tokens
+            Buy More Shares
           </button>
         </div>
       </div>
@@ -211,12 +211,12 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
               Purchase
             </h2>
             <p className="m-0 mt-0.5 text-xs text-[var(--muted)] sm:text-sm">
-              Buy Packs or Custom Tokens (${usdRate.toFixed(2)}/token) via Crypto
+              Buy Packs or Custom Shares (${usdRate.toFixed(2)}/share) via Crypto
             </p>
           </div>
         </div>
 
-        {/* Segmented Toggle: Buy by Packs | Custom Tokens */}
+        {/* Segmented Toggle: Buy by Packs | Custom Shares */}
         <div
           className="mb-6 grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-1.5"
           role="tablist"
@@ -248,7 +248,7 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
             }`}
           >
             <SlidersHorizontal size={16} />
-            Custom Tokens
+            Custom Shares
           </button>
         </div>
 
@@ -256,11 +256,11 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
         {mode === 'packs' ? (
           <div className="mb-5">
             <div className="mb-2.5 text-sm font-bold text-[var(--navy-950)]">
-              Select Token Pack
+              Select Share Pack
             </div>
             {packs.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-[var(--surface)] p-4 text-center text-xs text-[var(--muted)]">
-                No active token packs yet. Run <code>supabase/seed.sql</code> in Supabase SQL Editor.
+                No active share packs yet. Run <code>supabase/seed.sql</code> in Supabase SQL Editor.
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -279,7 +279,7 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
                     >
                       <div className="mb-1.5 flex w-full items-center justify-between gap-2">
                         <strong className="text-sm text-[var(--navy-950)]">{pack.name}</strong>
-                        <span className="badge badge-info font-mono">{pack.tokens} tok</span>
+                        <span className="badge badge-info font-mono">{pack.tokens} shares</span>
                       </div>
                       <div className="font-mono text-xl font-extrabold text-[var(--navy-950)]">
                         ${Number(pack.price_usd).toFixed(2)}
@@ -296,13 +296,13 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
               htmlFor="custom-tokens"
               className="mb-2.5 block text-sm font-bold text-[var(--navy-950)]"
             >
-              Number of Tokens (Min {MIN_CUSTOM_TOKENS})
+              Number of Shares (Min {MIN_CUSTOM_TOKENS})
             </label>
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => adjustTokens(-STEP_TOKENS)}
-                aria-label="Decrease tokens"
+                aria-label="Decrease shares"
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--navy-950)] transition hover:border-[var(--blue-600)] hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
               >
                 <Minus size={18} />
@@ -322,7 +322,7 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
               <button
                 type="button"
                 onClick={() => adjustTokens(STEP_TOKENS)}
-                aria-label="Increase tokens"
+                aria-label="Increase shares"
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--navy-950)] transition hover:border-[var(--blue-600)] hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
               >
                 <Plus size={18} />
@@ -334,11 +334,11 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
         {/* Live Calculation Summary Box */}
         <div className="mb-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="text-[var(--muted)]">Price per Token</span>
+            <span className="text-[var(--muted)]">Price per Share</span>
             <span className="font-mono font-bold text-[var(--navy-950)]">${usdRate.toFixed(2)}</span>
           </div>
           <div className="mb-3 flex items-center justify-between text-sm">
-            <span className="text-[var(--muted)]">Tokens</span>
+            <span className="text-[var(--muted)]">Shares</span>
             <span className="font-mono font-bold text-[var(--navy-950)]">{activeTokens}</span>
           </div>
           <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
@@ -510,7 +510,7 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
 
         <div className="mt-3 flex items-center justify-center gap-1.5 text-[11.5px] text-[var(--muted)]">
           <Coins size={13} className="text-[var(--blue-600)]" />
-          <span>Screenshots are stored privately and verified by admin before tokens are credited.</span>
+          <span>Screenshots are stored privately and verified by admin before shares are credited.</span>
         </div>
       </form>
     </div>

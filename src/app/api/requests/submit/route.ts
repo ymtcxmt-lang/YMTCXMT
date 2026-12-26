@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     if (prof?.role !== 'admin' && (prof?.token_balance ?? 0) <= 0) {
       return NextResponse.json(
         {
-          error: 'Your wallet has 0 tokens. Please buy tokens to submit a request and use live chat.',
+          error: 'Your wallet has 0 shares. Please buy shares to submit a request and use live chat.',
           needsTokens: true,
         },
         { status: 403 }

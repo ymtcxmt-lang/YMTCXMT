@@ -8,7 +8,7 @@ import { requireUser } from '@/lib/supabase/auth-guard';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Buy Tokens',
+  title: 'Buy Shares',
   robots: { index: false, follow: false },
 };
 
@@ -36,14 +36,14 @@ export default async function BuyTokensPage() {
           <div className="mx-auto mb-6 max-w-xl text-center">
             <div className="section-kicker">Wallet Recharge</div>
             <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[var(--navy-950)]">
-              Buy Token Credits
+              Buy Share Credits
             </h1>
             <p className="m-0 mt-1 text-sm text-[var(--muted)]">
               Current balance:{' '}
               <strong className="font-mono text-[var(--navy-950)]">
                 {profile?.token_balance ?? 0}
               </strong>{' '}
-              tokens
+              shares
               {profile?.held_tokens ? ` · ${profile.held_tokens} held` : ''}
             </p>
           </div>
