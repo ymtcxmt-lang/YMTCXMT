@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ymtcxmt",
   "main": ".open-next/worker.js",
+  "keep_vars": true,
   "compatibility_date": "2026-01-01",
   "compatibility_flags": [
     "nodejs_compat"
