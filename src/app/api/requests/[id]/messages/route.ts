@@ -25,17 +25,24 @@ export async function GET(
     }
 
     // RLS verifies viewer is request owner OR admin
-    const { data, error } = await supabase
-      .from('request_messages')
-      .select('id, sender_id, body, created_at, profiles:sender_id (full_name, role)')
-      .eq('request_id', id)
-      .order('created_at', { ascending: true });
+    const [{ data, error }, { data: reqRow }] = await Promise.all([
+      supabase
+        .from('request_messages')
+        .select('id, sender_id, body, created_at, profiles:sender_id (full_name, role)')
+        .eq('request_id', id)
+        .order('created_at', { ascending: true }),
+      supabase
+        .from('service_requests')
+        .select('status')
+        .eq('id', id)
+        .maybeSingle(),
+    ]);
 
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 403 });
     }
 
-    return NextResponse.json({ messages: data || [] });
+    return NextResponse.json({ messages: data || [], status: reqRow?.status || null });
   } catch {
     return NextResponse.json({ error: 'Could not load messages.' }, { status: 500 });
   }

@@ -106,9 +106,12 @@ export function RequestThreadClient(props: RequestDetailProps) {
         cache: 'no-store',
       });
       if (!res.ok) return;
-      const data = (await res.json()) as { messages?: MsgItem[] };
+      const data = (await res.json()) as { messages?: MsgItem[]; status?: string | null };
       if (Array.isArray(data.messages)) {
         setMessages((prev) => mergeMessages(prev, data.messages!));
+      }
+      if (data.status) {
+        setStatus((prev) => (prev === data.status ? prev : data.status!));
       }
     } catch {
       // Ignore transient poll errors; next tick will retry
@@ -200,8 +203,8 @@ export function RequestThreadClient(props: RequestDetailProps) {
     window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', onVisibility);
 
-    // Poll every 3s only when WebSocket isn't subscribed (or every 15s as safety net)
-    const intervalMs = realtimeLive ? 15_000 : 3_000;
+    // Poll every 3s when WebSocket isn't subscribed, or every 8s safety net (keeps mobile status in sync)
+    const intervalMs = realtimeLive ? 8_000 : 3_000;
     const timer = window.setInterval(() => {
       void fetchLatestMessages();
     }, intervalMs);
@@ -278,16 +281,18 @@ export function RequestThreadClient(props: RequestDetailProps) {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (data.currentStatus) setStatus(data.currentStatus);
         setFeedback({ type: 'err', msg: data.error || 'Could not update request.' });
       } else {
-        const nextStatus = kind === 'finish' ? 'completed' : 'cancelled';
+        const nextStatus = data.status || (kind === 'finish' ? 'completed' : 'cancelled');
         setStatus(nextStatus);
         setFeedback({
           type: 'ok',
-          msg:
-            kind === 'finish'
-              ? 'Request finished and 10 coins deducted.'
-              : 'Request closed.',
+          msg: data.alreadyClosed
+            ? `This request is already ${String(nextStatus).replace('_', ' ')}.`
+            : kind === 'finish'
+            ? 'Request finished and 10 coins deducted.'
+            : 'Request closed.',
         });
         router.refresh();
       }

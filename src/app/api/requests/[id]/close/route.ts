@@ -35,9 +35,21 @@ export async function POST(
       return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
     }
 
+    const closedStatuses = new Set(['completed', 'cancelled', 'rejected', 'hardware_referred']);
+    if (closedStatuses.has(reqRow.status)) {
+      return NextResponse.json({
+        ok: true,
+        status: reqRow.status,
+        alreadyClosed: true,
+      });
+    }
+
     if (reqRow.status !== 'submitted' && reqRow.status !== 'quoted') {
       return NextResponse.json(
-        { error: 'This request cannot be closed in its current status.' },
+        {
+          error: 'This request cannot be closed in its current status.',
+          currentStatus: reqRow.status,
+        },
         { status: 409 }
       );
     }
