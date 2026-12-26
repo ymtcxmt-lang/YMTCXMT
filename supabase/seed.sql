@@ -15,10 +15,10 @@ values
     'GLOBAL',
     '',
     'USDT',
-    '[CRYPTO_WALLET_ADDRESS]',
-    'BEP20 (BSC)',
-    '',
-    'Send the exact crypto amount to the wallet address below, then upload the payment screenshot and transaction hash.'
+    '0x1e6bd8532870b9c0ff9deb04be8ce433876134ce',
+    'BEP20 (Binance Smart Chain)',
+    '****97955',
+    'Send exact USDT (BEP20 / Binance Smart Chain only) to the wallet address below, then upload the payment screenshot and transaction hash.'
   )
 on conflict (region) do nothing;
 
