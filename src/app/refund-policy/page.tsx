@@ -15,11 +15,11 @@ export default function RefundPolicyPage() {
       <main className="flex-1 bg-[var(--surface)] py-14">
         <div className="site-container max-w-4xl">
           <div className="rounded-2xl border border-[var(--border)] bg-white p-8 shadow-xs sm:p-12">
-            <div className="section-kicker">Legal Placeholder</div>
+            <div className="section-kicker">Legal</div>
             <h1 className="m-0 mb-2 text-[clamp(26px,3.2vw,36px)] font-extrabold text-[var(--navy-950)]">
               Refund &amp; Share Policy
             </h1>
-            <p className="m-0 mb-8 text-sm text-[var(--muted)]">Last updated: [EFFECTIVE_DATE]</p>
+            <p className="m-0 mb-8 text-sm text-[var(--muted)]">Last updated: 26 December 2026</p>
 
             <div className="space-y-6 text-[15px] leading-relaxed text-[var(--body)]">
               <section>

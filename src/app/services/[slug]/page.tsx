@@ -108,7 +108,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               <div className="mb-7 flex items-start gap-3 rounded-xl border border-[#DCEBFA] bg-[var(--blue-50)] p-4 text-sm text-[var(--navy-900)]">
                 <Info size={18} className="mt-0.5 shrink-0 text-[var(--blue-600)]" />
                 <div>
-                  <strong>Pricing &amp; Flow:</strong> {service.tokenNote}. Login, wallet balance, and live request threads will be enabled in Phases 2–4.
+                  <strong>Pricing &amp; Flow:</strong> {service.tokenNote}. Sign in to manage your wallet balance and live support chat.
                 </div>
               </div>
 

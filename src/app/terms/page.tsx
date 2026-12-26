@@ -15,11 +15,11 @@ export default function TermsPage() {
       <main className="flex-1 bg-[var(--surface)] py-14">
         <div className="site-container max-w-4xl">
           <div className="rounded-2xl border border-[var(--border)] bg-white p-8 shadow-xs sm:p-12">
-            <div className="section-kicker">Legal Placeholder</div>
+            <div className="section-kicker">Legal</div>
             <h1 className="m-0 mb-2 text-[clamp(26px,3.2vw,36px)] font-extrabold text-[var(--navy-950)]">
               Terms of Service
             </h1>
-            <p className="m-0 mb-8 text-sm text-[var(--muted)]">Last updated: [EFFECTIVE_DATE]</p>
+            <p className="m-0 mb-8 text-sm text-[var(--muted)]">Last updated: 26 December 2026</p>
 
             <div className="space-y-6 text-[15px] leading-relaxed text-[var(--body)]">
               <section>
@@ -35,8 +35,10 @@ export default function TermsPage() {
                 <p className="m-0">Manual payment proofs are reviewed individually. Duplicate or unverifiable transaction IDs will be rejected with a stated reason.</p>
               </section>
               <section>
-                <h2 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">4. Governing Law</h2>
-                <p className="m-0">[INSERT_GOVERNING_LAW_AND_JURISDICTION_HERE]</p>
+                <h2 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">4. Supported Countries &amp; Regions</h2>
+                <p className="m-0">
+                  Services are available to users across India, China, United States, Indonesia, Nigeria, Brazil, Bangladesh, Russia, Ethiopia, Mexico, Japan, Egypt, Philippines, Vietnam, Iran, Turkey, Germany, and other regions. Users are responsible for complying with applicable local laws in their country.
+                </p>
               </section>
             </div>
           </div>

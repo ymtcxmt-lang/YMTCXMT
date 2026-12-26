@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { Globe, Mail, MapPin, Phone } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ContactFormClient } from '@/components/ContactFormClient';
@@ -22,7 +22,7 @@ export default function ContactPage() {
               Contact Us
             </h1>
             <p className="m-0 text-base text-[var(--muted)]">
-              Contact details below use clearly marked placeholders until edited by admin.
+              Have a question about online support, your account, or press inquiries? Send us a message or reach out directly by email.
             </p>
           </div>
 
@@ -33,23 +33,41 @@ export default function ContactPage() {
               <div className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs">
                 <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[var(--navy-950)]">
                   <Mail size={17} className="text-[var(--blue-600)]" />
-                  Support Email
+                  Support &amp; Press Email
                 </div>
-                <p className="m-0 font-mono text-sm text-[var(--muted)]">{SITE.supportEmail}</p>
+                <a
+                  href={`mailto:${SITE.supportEmail}`}
+                  className="font-mono text-sm font-semibold text-[var(--blue-600)] hover:underline"
+                >
+                  {SITE.supportEmail}
+                </a>
               </div>
+              {SITE.phone && (
+                <div className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs">
+                  <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[var(--navy-950)]">
+                    <Phone size={17} className="text-[var(--blue-600)]" />
+                    Phone / WhatsApp
+                  </div>
+                  <p className="m-0 font-mono text-sm text-[var(--muted)]">{SITE.phone}</p>
+                </div>
+              )}
+              {SITE.address && (
+                <div className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs">
+                  <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[var(--navy-950)]">
+                    <MapPin size={17} className="text-[var(--blue-600)]" />
+                    Business Address
+                  </div>
+                  <p className="m-0 font-mono text-sm text-[var(--muted)]">{SITE.address}</p>
+                </div>
+              )}
               <div className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs">
                 <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[var(--navy-950)]">
-                  <Phone size={17} className="text-[var(--blue-600)]" />
-                  Phone / WhatsApp
+                  <Globe size={17} className="text-[var(--blue-600)]" />
+                  Global Online Support
                 </div>
-                <p className="m-0 font-mono text-sm text-[var(--muted)]">{SITE.phone}</p>
-              </div>
-              <div className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs">
-                <div className="mb-2 flex items-center gap-2 text-sm font-bold text-[var(--navy-950)]">
-                  <MapPin size={17} className="text-[var(--blue-600)]" />
-                  Business Address
-                </div>
-                <p className="m-0 font-mono text-sm text-[var(--muted)]">{SITE.address}</p>
+                <p className="m-0 text-sm text-[var(--muted)]">
+                  We assist users worldwide online through live request chat and email.
+                </p>
               </div>
             </aside>
           </div>

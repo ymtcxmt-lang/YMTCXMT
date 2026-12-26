@@ -1,10 +1,10 @@
 export const SITE = {
   name: process.env.NEXT_PUBLIC_SITE_NAME || 'YMT C XMT',
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com',
-  supportEmail: '[SUPPORT_EMAIL]',
-  pressEmail: '[PRESS_EMAIL]',
-  phone: '[PHONE_NUMBER]',
-  address: '[BUSINESS_ADDRESS]',
+  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://ymtcxmt.online',
+  supportEmail: 'ymtcxmt@gmail.com',
+  pressEmail: 'ymtcxmt@gmail.com',
+  phone: '',
+  address: '',
   copyright: `© ${new Date().getFullYear()} YMT C XMT. All rights reserved.`,
 } as const;
 

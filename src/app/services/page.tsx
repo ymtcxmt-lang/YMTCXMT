@@ -148,7 +148,7 @@ export default function ServicesPage() {
               <div className="section-kicker">Wallet Credits</div>
               <h2 className="section-title">Starting Share Packs</h2>
               <p className="section-desc">
-                Shares are whole numbers, non-transferable, and non-withdrawable. Final INR prices and payment details are editable by admin in Phase 3.
+                Shares are whole numbers, non-transferable, and non-withdrawable. Buy preset packs or custom share quantities using USDT (BEP20).
               </p>
             </div>
 
@@ -165,7 +165,7 @@ export default function ServicesPage() {
                   <div className="mb-4 flex flex-wrap items-baseline gap-4">
                     <span className="text-3xl font-extrabold text-[var(--navy-950)]">{pack.priceUsd}</span>
                     <span className="rounded-md bg-[var(--surface-alt)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--muted)]">
-                      India: {pack.priceInr}
+                      Crypto: USDT (BEP20)
                     </span>
                   </div>
                   <p className="m-0 mb-5 text-sm text-[var(--muted)]">{pack.note}</p>
@@ -176,11 +176,11 @@ export default function ServicesPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <ShieldCheck size={16} className="shrink-0 text-[var(--blue-600)]" />
-                      Full immutable share history inside dashboard (Phase 2–3)
+                      Full immutable share history inside your dashboard
                     </li>
                   </ul>
-                  <Link href="/contact" className="btn btn-primary mt-auto w-full sm:w-fit">
-                    Account &amp; Recharge (Coming in Phase 2–3)
+                  <Link href="/dashboard/buy-tokens" className="btn btn-primary mt-auto w-full sm:w-fit">
+                    Buy Shares &amp; Recharge
                   </Link>
                 </div>
               ))}
