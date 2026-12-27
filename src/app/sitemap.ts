@@ -55,8 +55,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const newsRoutes: MetadataRoute.Sitemap = Array.from(articleMap.entries()).map(([slug, date]) => ({
     url: `${base}/newsroom/${slug}`,
     lastModified: date,
-    changeFrequency: 'monthly',
-    priority: 0.7,
+    changeFrequency: 'weekly',
+    priority: 0.8,
   }));
 
   return [...staticRoutes, ...serviceRoutes, ...newsRoutes];

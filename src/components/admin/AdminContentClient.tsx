@@ -2,13 +2,14 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, Plus, Save, Trash2, Upload } from 'lucide-react';
+import { ExternalLink, Loader2, Plus, Save, Tag, Trash2, Upload } from 'lucide-react';
+import { countWords, estimateReadTime, parseTags, slugify } from '@/lib/sanitize';
 
 export interface CmsPost {
   id: string;
   slug: string;
   title: string;
-  category: 'Press Release' | 'Product Milestone' | 'Events' | 'Corporate';
+  category: string;
   excerpt: string;
   content_html: string;
   cover_url: string;
@@ -56,38 +57,45 @@ export function AdminContentClient({
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
-  // Newsroom post editor state
+  // Blog post editor state (Title, Description, Body, Cover, Tags only)
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingSlug, setEditingSlug] = useState('');
   const [title, setTitle] = useState('');
-  const [slug, setSlug] = useState('');
-  const [category, setCategory] = useState<CmsPost['category']>('Press Release');
   const [excerpt, setExcerpt] = useState('');
   const [contentHtml, setContentHtml] = useState('');
   const [coverUrl, setCoverUrl] = useState('/assets/news-hero.jpg');
-  const [readTime, setReadTime] = useState('3 min read');
+  const [tagsInput, setTagsInput] = useState('');
   const [status, setStatus] = useState<'draft' | 'published'>('published');
-  const [featured, setFeatured] = useState(false);
-  const [seoTitle, setSeoTitle] = useState('');
-  const [seoDesc, setSeoDesc] = useState('');
 
   // Editable packs / payment state
   const [packEdits, setPackEdits] = useState<CmsPack[]>(packs);
   const [settingEdits, setSettingEdits] = useState<CmsPaymentSetting[]>(settings);
 
+  const previewTags = parseTags(tagsInput);
+  const wordCount = countWords(contentHtml);
+  const autoReadTime = estimateReadTime(contentHtml);
+  const previewSlug = editingId && editingSlug ? editingSlug : slugify(title) || 'your-blog-title';
+
   const resetPostForm = () => {
     setEditingId(null);
-    setTitle(''); setSlug(''); setExcerpt(''); setContentHtml('');
-    setCoverUrl('/assets/news-hero.jpg'); setReadTime('3 min read');
-    setStatus('published'); setFeatured(false); setSeoTitle(''); setSeoDesc('');
+    setEditingSlug('');
+    setTitle('');
+    setExcerpt('');
+    setContentHtml('');
+    setCoverUrl('/assets/news-hero.jpg');
+    setTagsInput('');
+    setStatus('published');
   };
 
   const loadPost = (p: CmsPost) => {
     setEditingId(p.id);
-    setTitle(p.title); setSlug(p.slug); setCategory(p.category);
-    setExcerpt(p.excerpt); setContentHtml(p.content_html);
-    setCoverUrl(p.cover_url); setReadTime(p.read_time);
-    setStatus(p.status); setFeatured(p.featured);
-    setSeoTitle(p.seo_title); setSeoDesc(p.seo_description);
+    setEditingSlug(p.slug);
+    setTitle(p.title);
+    setExcerpt(p.excerpt);
+    setContentHtml(p.content_html);
+    setCoverUrl(p.cover_url || '/assets/news-hero.jpg');
+    setTagsInput(p.category || '');
+    setStatus(p.status);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -123,16 +131,11 @@ export function AdminContentClient({
         body: JSON.stringify({
           id: editingId || undefined,
           title,
-          slug,
-          category,
           excerpt,
           content_html: contentHtml,
           cover_url: coverUrl,
-          read_time: readTime,
-          featured,
+          tags: tagsInput,
           status,
-          seo_title: seoTitle,
-          seo_description: seoDesc,
         }),
       });
       const data = await res.json();
@@ -220,84 +223,216 @@ export function AdminContentClient({
       {tab === 'newsroom' && (
         <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
           <form onSubmit={savePost} className="rounded-2xl border border-[var(--border)] bg-white p-6 shadow-xs">
-            <div className="mb-4 flex items-center justify-between gap-2">
-              <h2 className="m-0 text-lg font-extrabold text-[var(--navy-950)]">
-                {editingId ? 'Edit Newsroom Post' : 'Create Short Blog / Update'}
-              </h2>
+            <div className="mb-5 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="m-0 text-lg font-extrabold text-[var(--navy-950)]">
+                  {editingId ? 'Edit Blog Post' : 'Create Blog Post'}
+                </h2>
+                <p className="m-0 mt-0.5 text-xs text-[var(--muted)]">
+                  SEO slug, meta tags, JSON-LD, reading time &amp; sitemap generate automatically.
+                </p>
+              </div>
               {editingId && (
                 <button type="button" onClick={resetPostForm} className="btn btn-outline btn-sm">New Post</button>
               )}
             </div>
 
-            <div className="space-y-3">
-              <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Post Title *" className="min-h-[42px] w-full rounded-lg border border-slate-300 px-3 text-sm" />
-              <div className="grid gap-3 sm:grid-cols-2">
-                <input value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="URL slug (auto if blank)" className="min-h-[42px] rounded-lg border border-slate-300 px-3 font-mono text-xs" />
-                <select value={category} onChange={(e) => setCategory(e.target.value as CmsPost['category'])} className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
-                  <option value="Press Release">Press Release</option>
-                  <option value="Product Milestone">Product Milestone</option>
-                  <option value="Events">Events</option>
-                  <option value="Corporate">Corporate</option>
-                </select>
+            <div className="space-y-4">
+              {/* 1. Title */}
+              <div>
+                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
+                  <label htmlFor="blog-title">Title *</label>
+                  <span className={`font-mono font-medium ${title.length > 60 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>
+                    {title.length} / 60 SEO ideal
+                  </span>
+                </div>
+                <input
+                  id="blog-title"
+                  required
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Write a clear, keyword-rich blog title..."
+                  className="min-h-[44px] w-full rounded-lg border border-slate-300 px-3.5 text-sm outline-none focus:border-[var(--blue-600)]"
+                />
               </div>
-              <textarea required rows={2} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} placeholder="Short summary / excerpt *" className="w-full rounded-lg border border-slate-300 p-3 text-sm" />
-              <textarea required rows={6} value={contentHtml} onChange={(e) => setContentHtml(e.target.value)} placeholder="Body content (plain text or safe HTML like <p>, <h2>, <ul>, <li>, <strong>) *" className="w-full rounded-lg border border-slate-300 p-3 font-mono text-xs" />
 
-              <div className="flex flex-wrap items-center gap-2">
-                <input value={coverUrl} onChange={(e) => setCoverUrl(e.target.value)} placeholder="Cover image URL" className="min-h-[42px] flex-1 min-w-[200px] rounded-lg border border-slate-300 px-3 text-xs" />
-                <label className="btn btn-outline btn-sm cursor-pointer">
-                  {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
-                  Upload Cover
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])} />
+              {/* 2. Description */}
+              <div>
+                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
+                  <label htmlFor="blog-desc">Description *</label>
+                  <span className={`font-mono font-medium ${excerpt.length > 160 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>
+                    {excerpt.length} / 160 SEO ideal
+                  </span>
+                </div>
+                <textarea
+                  id="blog-desc"
+                  required
+                  rows={2}
+                  value={excerpt}
+                  onChange={(e) => setExcerpt(e.target.value)}
+                  placeholder="Short summary (shown on Google search & social link preview)..."
+                  className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-[var(--blue-600)]"
+                />
+              </div>
+
+              {/* 3. Body */}
+              <div>
+                <div className="mb-1 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
+                  <label htmlFor="blog-body">Body *</label>
+                  <span className="font-mono font-medium text-[var(--muted)]">
+                    {wordCount} words · {autoReadTime}
+                  </span>
+                </div>
+                <textarea
+                  id="blog-body"
+                  required
+                  rows={7}
+                  value={contentHtml}
+                  onChange={(e) => setContentHtml(e.target.value)}
+                  placeholder="Write your full article here (plain text paragraphs or HTML like <h2>, <p>, <ul>, <li>, <strong>)..."
+                  className="w-full rounded-lg border border-slate-300 p-3 text-sm outline-none focus:border-[var(--blue-600)]"
+                />
+              </div>
+
+              {/* 4. Upload Cover */}
+              <div>
+                <label className="mb-1 block text-xs font-bold text-[var(--ink)]">Cover Image</label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    value={coverUrl}
+                    onChange={(e) => setCoverUrl(e.target.value)}
+                    placeholder="Cover image URL or upload →"
+                    className="min-h-[42px] min-w-[200px] flex-1 rounded-lg border border-slate-300 px-3 text-xs outline-none focus:border-[var(--blue-600)]"
+                  />
+                  <label className="btn btn-outline btn-sm cursor-pointer">
+                    {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                    Upload Cover
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="sr-only"
+                      onChange={(e) => e.target.files?.[0] && uploadCover(e.target.files[0])}
+                    />
+                  </label>
+                </div>
+                {coverUrl && (
+                  <div className="mt-2.5 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+                    <img
+                      src={coverUrl}
+                      alt="Cover preview"
+                      className="h-36 w-full object-cover"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* 5. Tags */}
+              <div>
+                <label htmlFor="blog-tags" className="mb-1 flex items-center gap-1.5 text-xs font-bold text-[var(--ink)]">
+                  <Tag size={13} className="text-[var(--blue-600)]" />
+                  Tags (SEO Keywords, comma-separated)
                 </label>
+                <input
+                  id="blog-tags"
+                  value={tagsInput}
+                  onChange={(e) => setTagsInput(e.target.value)}
+                  placeholder="e.g. LPDDR6, DRAM, AI Memory, Semiconductor"
+                  className="min-h-[42px] w-full rounded-lg border border-slate-300 px-3.5 text-sm outline-none focus:border-[var(--blue-600)]"
+                />
+                {previewTags.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {previewTags.map((t) => (
+                      <span key={t} className="badge badge-info text-[11px]">
+                        #{t}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <input value={readTime} onChange={(e) => setReadTime(e.target.value)} placeholder="3 min read" className="min-h-[42px] rounded-lg border border-slate-300 px-3 text-sm" />
-                <select value={status} onChange={(e) => setStatus(e.target.value as 'draft' | 'published')} className="min-h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm">
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                </select>
-                <label className="flex min-h-[42px] items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm font-medium">
-                  <input type="checkbox" checked={featured} onChange={(e) => setFeatured(e.target.checked)} />
-                  Featured
-                </label>
-              </div>
-
-              <input value={seoTitle} onChange={(e) => setSeoTitle(e.target.value)} placeholder="SEO Title (optional)" className="min-h-[42px] w-full rounded-lg border border-slate-300 px-3 text-sm" />
-              <input value={seoDesc} onChange={(e) => setSeoDesc(e.target.value)} placeholder="SEO Meta Description (optional)" className="min-h-[42px] w-full rounded-lg border border-slate-300 px-3 text-sm" />
+              {/* Live Google Search Snippet Preview */}
+              {(title.trim() || excerpt.trim()) && (
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                  <div className="mb-1.5 text-[10px] font-bold tracking-wider text-[var(--muted)] uppercase">
+                    Google Search Preview
+                  </div>
+                  <div className="text-xs text-emerald-700">
+                    https://ymtcxmt.online/newsroom/{previewSlug}
+                  </div>
+                  <div className="mt-0.5 truncate text-[15px] font-bold text-[#1a0dab]">
+                    {(title.trim() || 'Your Blog Post Title').slice(0, 65)}
+                  </div>
+                  <div className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#4d5156]">
+                    {(excerpt.trim() || 'Your short description appears here on Google...').slice(0, 160)}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <button type="submit" disabled={busy} className="btn btn-primary mt-5 w-full">
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
-              {busy ? 'Saving...' : editingId ? 'Update Post' : 'Save Post'}
-            </button>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as 'draft' | 'published')}
+                aria-label="Publish status"
+                className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-[var(--ink)]"
+              >
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+              </select>
+              <button type="submit" disabled={busy} className="btn btn-primary flex-1">
+                {busy ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
+                {busy ? 'Saving...' : editingId ? 'Update Blog' : 'Publish Blog'}
+              </button>
+            </div>
           </form>
 
           <div className="space-y-3">
-            <h2 className="m-0 text-lg font-extrabold text-[var(--navy-950)]">Database Posts ({posts.length})</h2>
+            <h2 className="m-0 text-lg font-extrabold text-[var(--navy-950)]">Published &amp; Draft Blogs ({posts.length})</h2>
             {posts.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-[var(--muted)]">
-                No custom DB posts yet. Published posts added here appear live on <code>/newsroom</code> automatically!
+                No blog posts yet. Published posts appear automatically on <code>/newsroom</code>, <code>/sitemap.xml</code>, and <code>/llms.txt</code>!
               </div>
             ) : (
-              posts.map((p) => (
-                <div key={p.id} className="rounded-xl border border-[var(--border)] bg-white p-4 shadow-xs">
-                  <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                    <span className={`badge uppercase ${p.status === 'published' ? 'border border-emerald-200 bg-emerald-50 text-emerald-800' : 'border border-amber-200 bg-amber-50 text-amber-800'}`}>
-                      {p.status}
-                    </span>
-                    <div className="flex gap-1.5">
-                      <button type="button" onClick={() => loadPost(p)} className="btn btn-outline btn-sm">Edit</button>
-                      <button type="button" onClick={() => deletePost(p.id)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700" aria-label={`Delete ${p.title}`}>
-                        <Trash2 size={14} />
-                      </button>
+              posts.map((p) => {
+                const pTags = parseTags(p.category);
+                return (
+                  <div key={p.id} className="rounded-xl border border-[var(--border)] bg-white p-4 shadow-xs">
+                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                      <span className={`badge uppercase ${p.status === 'published' ? 'border border-emerald-200 bg-emerald-50 text-emerald-800' : 'border border-amber-200 bg-amber-50 text-amber-800'}`}>
+                        {p.status}
+                      </span>
+                      <div className="flex gap-1.5">
+                        {p.status === 'published' && (
+                          <a
+                            href={`/newsroom/${p.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--blue-600)]"
+                            aria-label={`Open ${p.title}`}
+                          >
+                            <ExternalLink size={14} />
+                          </a>
+                        )}
+                        <button type="button" onClick={() => loadPost(p)} className="btn btn-outline btn-sm">Edit</button>
+                        <button type="button" onClick={() => deletePost(p.id)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700" aria-label={`Delete ${p.title}`}>
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
+                    <strong className="block text-sm text-[var(--navy-950)]">{p.title}</strong>
+                    <span className="block font-mono text-xs text-[var(--muted)]">/newsroom/{p.slug}</span>
+                    {pTags.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {pTags.map((t) => (
+                          <span key={t} className="rounded-md bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--muted)]">
+                            #{t}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <strong className="block text-sm text-[var(--navy-950)]">{p.title}</strong>
-                  <span className="font-mono text-xs text-[var(--muted)]">/newsroom/{p.slug}</span>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

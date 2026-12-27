@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Check, Copy, Search } from 'lucide-react';
-import { NEWS_CATEGORIES, type NewsArticle } from '@/lib/content';
+import { type NewsArticle } from '@/lib/content';
 import { SITE } from '@/lib/site';
 
 interface NewsroomClientProps {
@@ -12,10 +12,20 @@ interface NewsroomClientProps {
 }
 
 export function NewsroomClient({ articles }: NewsroomClientProps) {
-  const [category, setCategory] = useState<string>('All Updates');
+  const [selectedTag, setSelectedTag] = useState<string>('All');
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest');
   const [copied, setCopied] = useState(false);
+
+  const allTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const a of articles) {
+      for (const t of a.tags || []) {
+        counts.set(t, (counts.get(t) || 0) + 1);
+      }
+    }
+    return ['All', ...Array.from(counts.keys()).slice(0, 8)];
+  }, [articles]);
 
   const featured = useMemo(
     () => articles.find((a) => a.featured) || articles[0],
@@ -25,14 +35,15 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     const list = articles.filter((a) => {
-      const matchCat = category === 'All Updates' || a.category === category;
-      const hay = `${a.title} ${a.category} ${a.excerpt} ${a.content.join(' ')}`.toLowerCase();
-      return matchCat && (!q || hay.includes(q));
+      const tags = a.tags || [];
+      const matchTag = selectedTag === 'All' || tags.includes(selectedTag);
+      const hay = `${a.title} ${tags.join(' ')} ${a.excerpt} ${a.content.join(' ')}`.toLowerCase();
+      return matchTag && (!q || hay.includes(q));
     });
     return [...list].sort((a, b) =>
       sort === 'oldest' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)
     );
-  }, [articles, category, query, sort]);
+  }, [articles, selectedTag, query, sort]);
 
   const copyEmail = async () => {
     try {
@@ -69,15 +80,15 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
       {/* Filter Toolbar */}
       <div className="sticky top-[var(--header-h)] z-30 border-b border-[var(--border)] bg-white/95 py-3.5 backdrop-blur-md">
         <div className="site-container flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
-            {NEWS_CATEGORIES.map((cat) => (
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter by tag">
+            {allTags.map((tag) => (
               <button
-                key={cat}
+                key={tag}
                 type="button"
-                className={`pill ${category === cat ? 'active' : ''}`}
-                onClick={() => setCategory(cat)}
+                className={`pill ${selectedTag === tag ? 'active' : ''}`}
+                onClick={() => setSelectedTag(tag)}
               >
-                {cat}
+                {tag === 'All' ? 'All Updates' : `#${tag}`}
               </button>
             ))}
           </div>
@@ -128,7 +139,9 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
                 </div>
                 <div className="flex flex-col justify-center p-7 sm:p-10">
                   <div className="mb-3 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-[var(--muted)]">
-                    <span className="badge badge-category">{featured.category}</span>
+                    {(featured.tags || []).slice(0, 3).map((t) => (
+                      <span key={t} className="badge badge-category">#{t}</span>
+                    ))}
                     <span>{featured.dateDisplay}</span>
                     <span>·</span>
                     <span>{featured.readTime}</span>
@@ -168,7 +181,7 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
                 type="button"
                 className="btn btn-outline"
                 onClick={() => {
-                  setCategory('All Updates');
+                  setSelectedTag('All');
                   setQuery('');
                 }}
               >
@@ -193,7 +206,9 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
                   </div>
                   <div className="flex flex-1 flex-col p-5">
                     <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--muted)]">
-                      <span className="badge badge-info">{article.category}</span>
+                      {(article.tags || []).slice(0, 2).map((t) => (
+                        <span key={t} className="badge badge-info">#{t}</span>
+                      ))}
                       <span>{article.dateDisplay}</span>
                     </div>
                     <h3 className="m-0 mb-2.5 text-[17px] leading-snug font-bold text-[var(--navy-950)]">

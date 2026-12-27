@@ -9,6 +9,7 @@ interface SeoOptions {
   type?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
+  keywords?: string[];
   noindex?: boolean;
 }
 
@@ -20,6 +21,7 @@ export function buildMetadata({
   type = 'website',
   publishedTime,
   modifiedTime,
+  keywords,
   noindex = false,
 }: SeoOptions): Metadata {
   const canonicalUrl = `${SITE.url.replace(/\/$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
@@ -30,10 +32,11 @@ export function buildMetadata({
   return {
     title,
     description,
+    ...(keywords && keywords.length > 0 ? { keywords } : {}),
     alternates: { canonical: canonicalUrl },
     robots: noindex
       ? { index: false, follow: false }
-      : { index: true, follow: true },
+      : { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
     openGraph: {
       title,
       description,
@@ -51,6 +54,7 @@ export function buildMetadata({
       ],
       ...(type === 'article' && publishedTime ? { publishedTime } : {}),
       ...(type === 'article' && modifiedTime ? { modifiedTime } : {}),
+      ...(type === 'article' && keywords && keywords.length > 0 ? { tags: keywords } : {}),
     },
     twitter: {
       card: 'summary_large_image',

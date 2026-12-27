@@ -7,7 +7,9 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { INITIAL_ARTICLES } from '@/lib/content';
 import { createClient } from '@/lib/supabase/server';
-import { sanitizeRichHtml } from '@/lib/sanitize';
+import { countWords, parseTags, sanitizeRichHtml } from '@/lib/sanitize';
+import { buildMetadata } from '@/lib/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE } from '@/lib/site';
 
 export const revalidate = 60;
@@ -28,13 +30,16 @@ async function getPostBySlug(slug: string) {
 
     if (data) {
       const dt = data.published_at || data.created_at;
+      const tags = parseTags(data.category);
+      const html = sanitizeRichHtml(data.content_html);
       return {
         isHtml: true,
         slug: data.slug,
         title: data.title,
-        category: data.category,
+        tags,
         excerpt: data.excerpt,
-        html: sanitizeRichHtml(data.content_html),
+        html,
+        wordCount: countWords(data.content_html),
         paragraphs: [] as string[],
         image: data.cover_url || '/assets/news-hero.jpg',
         readTime: data.read_time || '3 min read',
@@ -59,9 +64,10 @@ async function getPostBySlug(slug: string) {
     isHtml: false,
     slug: staticPost.slug,
     title: staticPost.title,
-    category: staticPost.category,
+    tags: staticPost.tags || (staticPost.category ? [staticPost.category] : []),
     excerpt: staticPost.excerpt,
     html: '',
+    wordCount: countWords(staticPost.content.join(' ')),
     paragraphs: staticPost.content,
     image: staticPost.image,
     readTime: staticPost.readTime,
@@ -72,9 +78,6 @@ async function getPostBySlug(slug: string) {
     modifiedTime: `${staticPost.date}T00:00:00.000Z`,
   };
 }
-
-import { buildMetadata } from '@/lib/seo';
-import { JsonLd } from '@/components/seo/JsonLd';
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -88,6 +91,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     type: 'article',
     publishedTime: article.publishedTime,
     modifiedTime: article.modifiedTime,
+    keywords: article.tags,
   });
 }
 
@@ -98,6 +102,8 @@ export default async function NewsroomArticlePage({ params }: PageProps) {
 
   const base = SITE.url.replace(/\/$/, '');
   const absImg = article.image.startsWith('http') ? article.image : `${base}${article.image}`;
+  const articleUrl = `${base}/newsroom/${article.slug}`;
+
   return (
     <>
       <JsonLd
@@ -107,10 +113,28 @@ export default async function NewsroomArticlePage({ params }: PageProps) {
           headline: article.title,
           description: article.seoDescription,
           image: [absImg],
+          keywords: article.tags.join(', '),
+          wordCount: article.wordCount,
           datePublished: article.publishedTime,
           dateModified: article.modifiedTime,
-          mainEntityOfPage: `${base}/newsroom/${article.slug}`,
-          publisher: { '@type': 'Organization', name: SITE.name },
+          inLanguage: 'en',
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': articleUrl,
+          },
+          author: {
+            '@type': 'Organization',
+            name: SITE.name,
+            url: base,
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: SITE.name,
+            logo: {
+              '@type': 'ImageObject',
+              url: `${base}/assets/logo-dark.png`,
+            },
+          },
         }}
       />
       <JsonLd
@@ -120,7 +144,7 @@ export default async function NewsroomArticlePage({ params }: PageProps) {
           itemListElement: [
             { '@type': 'ListItem', position: 1, name: 'Home', item: base },
             { '@type': 'ListItem', position: 2, name: 'Newsroom', item: `${base}/newsroom` },
-            { '@type': 'ListItem', position: 3, name: article.title, item: `${base}/newsroom/${article.slug}` },
+            { '@type': 'ListItem', position: 3, name: article.title, item: articleUrl },
           ],
         }}
       />
@@ -149,15 +173,20 @@ export default async function NewsroomArticlePage({ params }: PageProps) {
 
             <div className="p-7 sm:p-11">
               <div className="mb-4 flex flex-wrap items-center gap-2.5 text-xs font-semibold text-[var(--muted)]">
-                <span className="badge badge-info">{article.category}</span>
-                <span>{article.dateDisplay}</span>
+                <time dateTime={article.publishedTime}>{article.dateDisplay}</time>
                 <span>·</span>
                 <span>{article.readTime}</span>
               </div>
 
-              <h1 className="m-0 mb-6 text-[clamp(24px,3.2vw,36px)] leading-tight font-extrabold tracking-tight text-[var(--navy-950)]">
+              <h1 className="m-0 mb-4 text-[clamp(24px,3.2vw,36px)] leading-tight font-extrabold tracking-tight text-[var(--navy-950)]">
                 {article.title}
               </h1>
+
+              {article.excerpt && (
+                <p className="m-0 mb-7 border-l-4 border-[var(--blue-600)] bg-[var(--blue-50)] px-4 py-3 text-[15px] leading-relaxed text-[var(--navy-900)]">
+                  {article.excerpt}
+                </p>
+              )}
 
               {article.isHtml ? (
                 <div
@@ -174,9 +203,19 @@ export default async function NewsroomArticlePage({ params }: PageProps) {
                 </div>
               )}
 
+              {article.tags.length > 0 && (
+                <div className="mt-8 flex flex-wrap items-center gap-2" aria-label="Article tags">
+                  {article.tags.map((tag) => (
+                    <span key={tag} className="badge badge-info text-xs">
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border)] pt-6 text-sm text-[var(--muted)]">
                 <span>
-                  Media inquiries: <strong className="text-[var(--navy-950)]">{SITE.pressEmail}</strong>
+                  Contact: <strong className="text-[var(--navy-950)]">{SITE.pressEmail}</strong>
                 </span>
                 <Link href="/newsroom" className="btn btn-outline btn-sm">
                   More Newsroom Updates

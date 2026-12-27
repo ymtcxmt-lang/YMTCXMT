@@ -21,7 +21,8 @@ export interface TokenPack {
 export interface NewsArticle {
   slug: string;
   title: string;
-  category: 'Press Release' | 'Product Milestone' | 'Events' | 'Corporate';
+  category: string;
+  tags?: string[];
   date: string;
   dateDisplay: string;
   readTime: string;

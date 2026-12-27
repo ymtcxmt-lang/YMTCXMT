@@ -4,6 +4,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 import { NewsroomClient } from '@/components/NewsroomClient';
 import { INITIAL_ARTICLES, type NewsArticle } from '@/lib/content';
 import { createClient } from '@/lib/supabase/server';
+import { parseTags } from '@/lib/sanitize';
 
 import { buildMetadata } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -35,12 +36,12 @@ export default async function NewsroomPage() {
     if (data && data.length > 0) {
       dbArticles = data.map((p) => {
         const dt = p.published_at || p.created_at;
+        const tags = parseTags(p.category);
         return {
           slug: p.slug,
           title: p.title,
-          category: (['Press Release', 'Product Milestone', 'Events', 'Corporate'].includes(p.category)
-            ? p.category
-            : 'Press Release') as NewsArticle['category'],
+          category: tags[0] || '',
+          tags,
           date: dt.slice(0, 10),
           dateDisplay: new Date(dt).toLocaleDateString('en-US', {
             year: 'numeric',

@@ -1,26 +1,28 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
-import { sanitizeRichHtml, slugify } from '@/lib/sanitize';
+import {
+  estimateReadTime,
+  formatAndSanitizeBody,
+  parseTags,
+  slugify,
+} from '@/lib/sanitize';
 
 const postSchema = z.object({
   id: z.string().uuid().optional(),
-  title: z.string().trim().min(3).max(180),
-  slug: z.string().trim().max(120).optional().default(''),
-  category: z.enum(['Press Release', 'Product Milestone', 'Events', 'Corporate']).default('Press Release'),
-  excerpt: z.string().trim().min(10).max(500),
-  content_html: z.string().trim().min(10).max(30000),
+  title: z.string().trim().min(3, 'Title must be at least 3 characters.').max(180),
+  excerpt: z.string().trim().min(10, 'Description must be at least 10 characters.').max(500),
+  content_html: z.string().trim().min(10, 'Body content must be at least 10 characters.').max(30000),
   cover_url: z.string().trim().max(500).optional().default('/assets/news-hero.jpg'),
-  read_time: z.string().trim().max(40).optional().default('3 min read'),
-  featured: z.boolean().optional().default(false),
-  status: z.enum(['draft', 'published']).default('draft'),
-  seo_title: z.string().trim().max(120).optional().default(''),
-  seo_description: z.string().trim().max(260).optional().default(''),
+  tags: z.string().trim().max(300).optional().default(''),
+  status: z.enum(['draft', 'published']).default('published'),
 });
 
 async function getAdmin() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return { error: NextResponse.json({ error: 'Authentication required.' }, { status: 401 }) };
   const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).single();
   if (prof?.role !== 'admin') return { error: NextResponse.json({ error: 'Forbidden.' }, { status: 403 }) };
@@ -33,27 +35,48 @@ export async function POST(request: Request) {
 
   const parsed = postSchema.safeParse(await request.json());
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid post.' }, { status: 400 });
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message || 'Invalid blog fields.' },
+      { status: 400 }
+    );
   }
 
   const d = parsed.data;
-  const finalSlug = slugify(d.slug || d.title);
-  if (!finalSlug) return NextResponse.json({ error: 'Could not generate a valid slug.' }, { status: 400 });
+  const baseSlug = slugify(d.title);
+  if (!baseSlug) return NextResponse.json({ error: 'Could not generate a valid URL slug.' }, { status: 400 });
+
+  // Clean comma-separated tags stored inside existing `category` column (zero DB migration needed)
+  const cleanTags = parseTags(d.tags).join(', ');
+  const sanitizedBody = formatAndSanitizeBody(d.content_html);
+  const autoReadTime = estimateReadTime(d.content_html);
+  const seoTitle = d.title.slice(0, 70);
+  const seoDescription = d.excerpt.slice(0, 160);
+
+  // Ensure slug uniqueness automatically if another post already uses the same title
+  let finalSlug = baseSlug;
+  const { data: existing } = await auth.supabase
+    .from('newsroom_posts')
+    .select('id')
+    .eq('slug', baseSlug)
+    .maybeSingle();
+  if (existing) {
+    finalSlug = `${baseSlug}-${Date.now().toString(36).slice(-4)}`;
+  }
 
   const { data, error } = await auth.supabase
     .from('newsroom_posts')
     .insert({
       title: d.title,
       slug: finalSlug,
-      category: d.category,
+      category: cleanTags,
       excerpt: d.excerpt,
-      content_html: sanitizeRichHtml(d.content_html),
+      content_html: sanitizedBody,
       cover_url: d.cover_url || '/assets/news-hero.jpg',
-      read_time: d.read_time || '3 min read',
-      featured: d.featured,
+      read_time: autoReadTime,
+      featured: false,
       status: d.status,
-      seo_title: d.seo_title || d.title,
-      seo_description: d.seo_description || d.excerpt,
+      seo_title: seoTitle,
+      seo_description: seoDescription,
       author_id: auth.user.id,
       published_at: d.status === 'published' ? new Date().toISOString() : null,
     })
@@ -61,10 +84,7 @@ export async function POST(request: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json(
-      { error: error.code === '23505' ? 'A post with this slug already exists.' : error.message },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: error.message }, { status: 400 });
   }
   return NextResponse.json({ ok: true, post: data });
 }
@@ -79,23 +99,35 @@ export async function PATCH(request: Request) {
   }
 
   const d = parsed.data;
-  const finalSlug = slugify(d.slug || d.title);
+  const cleanTags = parseTags(d.tags).join(', ');
+  const sanitizedBody = formatAndSanitizeBody(d.content_html);
+  const autoReadTime = estimateReadTime(d.content_html);
+
+  // Preserve original published_at on edits so Google keeps the original publish date
+  const { data: existing } = await auth.supabase
+    .from('newsroom_posts')
+    .select('published_at, slug')
+    .eq('id', d.id)
+    .maybeSingle();
+
+  const publishedAt =
+    d.status === 'published'
+      ? existing?.published_at || new Date().toISOString()
+      : null;
 
   const { data, error } = await auth.supabase
     .from('newsroom_posts')
     .update({
       title: d.title,
-      slug: finalSlug,
-      category: d.category,
+      category: cleanTags,
       excerpt: d.excerpt,
-      content_html: sanitizeRichHtml(d.content_html),
+      content_html: sanitizedBody,
       cover_url: d.cover_url || '/assets/news-hero.jpg',
-      read_time: d.read_time || '3 min read',
-      featured: d.featured,
+      read_time: autoReadTime,
       status: d.status,
-      seo_title: d.seo_title || d.title,
-      seo_description: d.seo_description || d.excerpt,
-      published_at: d.status === 'published' ? new Date().toISOString() : null,
+      seo_title: d.title.slice(0, 70),
+      seo_description: d.excerpt.slice(0, 160),
+      published_at: publishedAt,
       updated_at: new Date().toISOString(),
     })
     .eq('id', d.id)
@@ -118,4 +150,3 @@ export async function DELETE(request: Request) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   return NextResponse.json({ ok: true });
 }
-
