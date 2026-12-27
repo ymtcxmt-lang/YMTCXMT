@@ -165,29 +165,36 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
 
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="section-kicker">Archive</div>
-              <h2 className="section-title">Latest Press Releases &amp; Milestones</h2>
+              <div className="section-kicker">Articles</div>
+              <h2 className="section-title">Latest Blog Articles</h2>
             </div>
             <p className="text-sm font-medium text-[var(--muted)]">
-              Showing {filtered.length} of {articles.length} updates
+              Showing {filtered.length} of {articles.length} articles
             </p>
           </div>
 
           {filtered.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-              <h3 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">No articles match your filter</h3>
-              <p className="m-0 mb-5 text-sm text-[var(--muted)]">Try a different keyword or reset back to all updates.</p>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => {
-                  setSelectedTag('All');
-                  setQuery('');
-                }}
-              >
-                Show All Updates
-              </button>
-            </div>
+            articles.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                <h3 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">No articles published yet</h3>
+                <p className="m-0 text-sm text-[var(--muted)]">New blog posts will appear here as soon as they are published.</p>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+                <h3 className="m-0 mb-2 text-lg font-bold text-[var(--navy-950)]">No articles match your filter</h3>
+                <p className="m-0 mb-5 text-sm text-[var(--muted)]">Try a different keyword or reset back to all updates.</p>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => {
+                    setSelectedTag('All');
+                    setQuery('');
+                  }}
+                >
+                  Show All Updates
+                </button>
+              </div>
+            )
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {filtered.map((article) => (
