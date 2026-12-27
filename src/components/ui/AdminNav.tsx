@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CreditCard, FileEdit, LayoutDashboard, MapPin, MessageSquareText, Users } from 'lucide-react';
+import { CreditCard, FileEdit, LayoutDashboard, MapPin, MessageSquareText, Newspaper, Users } from 'lucide-react';
 
 const ITEMS = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
+  { href: '/admin/blog', label: 'Blog & Articles', icon: Newspaper },
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
   { href: '/admin/users', label: 'Users & Shares', icon: Users },
   { href: '/admin/requests', label: 'Requests', icon: MessageSquareText },
   { href: '/admin/repair-centers', label: 'Repair Centers', icon: MapPin },
-  { href: '/admin/content', label: 'Content & CMS', icon: FileEdit },
+  { href: '/admin/content', label: 'Packs & Wallet', icon: FileEdit },
 ];
 
 export function AdminNav() {

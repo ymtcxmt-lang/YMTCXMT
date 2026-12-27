@@ -16,10 +16,11 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const { supabase, profile } = await requireAdmin();
 
-  const [usersRes, paymentsRes, requestsRes] = await Promise.all([
+  const [usersRes, paymentsRes, requestsRes, postsRes] = await Promise.all([
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
     supabase.from('payment_requests').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('service_requests').select('id', { count: 'exact', head: true }).in('status', ['submitted', 'quoted', 'accepted', 'in_progress']),
+    supabase.from('newsroom_posts').select('id', { count: 'exact', head: true }),
   ]);
 
   return (
@@ -43,7 +44,7 @@ export default async function AdminPage() {
 
           <AdminNav />
 
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <Link href="/admin/users" className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs transition hover:border-[var(--blue-400)] hover:shadow-sm">
               <div className="text-xs font-bold tracking-wider text-[var(--muted)] uppercase">Registered Users</div>
               <div className="mt-2 font-mono text-3xl font-extrabold text-[var(--navy-950)]">{usersRes.count ?? 0}</div>
@@ -55,6 +56,10 @@ export default async function AdminPage() {
             <Link href="/admin/requests" className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs transition hover:border-[var(--blue-400)] hover:shadow-sm">
               <div className="text-xs font-bold tracking-wider text-[var(--muted)] uppercase">Active Requests</div>
               <div className="mt-2 font-mono text-3xl font-extrabold text-[var(--navy-950)]">{requestsRes.count ?? 0}</div>
+            </Link>
+            <Link href="/admin/blog" className="rounded-xl border border-[var(--border)] bg-white p-6 shadow-xs transition hover:border-[var(--blue-400)] hover:shadow-sm">
+              <div className="text-xs font-bold tracking-wider text-[var(--muted)] uppercase">Blog Articles</div>
+              <div className="mt-2 font-mono text-3xl font-extrabold text-emerald-700">{postsRes.count ?? 0}</div>
             </Link>
           </div>
 
@@ -88,10 +93,16 @@ export default async function AdminPage() {
                 Manage Repair Centers →
               </Link>
               <Link
+                href="/admin/blog"
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--navy-950)] transition hover:border-[var(--blue-500)] hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
+              >
+                Blog &amp; Newsroom Articles →
+              </Link>
+              <Link
                 href="/admin/content"
                 className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--navy-950)] transition hover:border-[var(--blue-500)] hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
               >
-                Newsroom CMS &amp; Crypto Wallet →
+                Share Packs &amp; Crypto Wallet →
               </Link>
             </div>
           </div>

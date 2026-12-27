@@ -6,21 +6,17 @@ import {
   AdminContentClient,
   type CmsPack,
   type CmsPaymentSetting,
-  type CmsPost,
 } from '@/components/admin/AdminContentClient';
 import { requireAdmin } from '@/lib/supabase/auth-guard';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Admin Content & CMS', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Admin Packs & Wallet', robots: { index: false, follow: false } };
 
 export default async function AdminContentPage() {
   const { supabase } = await requireAdmin();
 
-  const [{ data: posts }, { data: packs }, { data: settings }] = await Promise.all([
-    supabase
-      .from('newsroom_posts')
-      .select('id, slug, title, category, excerpt, content_html, cover_url, read_time, featured, status, seo_title, seo_description, published_at')
-      .order('created_at', { ascending: false }),
+  const [{ count: postCount }, { data: packs }, { data: settings }] = await Promise.all([
+    supabase.from('newsroom_posts').select('id', { count: 'exact', head: true }),
     supabase
       .from('token_packs')
       .select('id, name, tokens, price_usd, price_inr, price_inr_label, description, is_active')
@@ -39,15 +35,15 @@ export default async function AdminContentPage() {
           <div className="mb-6">
             <div className="section-kicker">Admin Panel</div>
             <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[var(--navy-950)]">
-              Content &amp; Newsroom CMS
+              Share Packs &amp; Crypto Wallet
             </h1>
             <p className="m-0 mt-1 text-sm text-[var(--muted)]">
-              Publish short blogs to <code>/newsroom</code>, edit share pack pricing, and update crypto wallet details.
+              Edit share pack pricing and your USDT crypto wallet details. Manage blog articles in the <strong>Blog &amp; Articles</strong> tab.
             </p>
           </div>
           <AdminNav />
           <AdminContentClient
-            posts={(posts as CmsPost[]) || []}
+            postCount={postCount ?? 0}
             packs={(packs as CmsPack[]) || []}
             settings={(settings as CmsPaymentSetting[]) || []}
           />
@@ -57,4 +53,3 @@ export default async function AdminContentPage() {
     </>
   );
 }
-

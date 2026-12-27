@@ -190,15 +190,13 @@ export default async function NewsroomArticlePage({ params }: PageProps) {
 
               {article.isHtml ? (
                 <div
-                  className="prose max-w-none space-y-4 text-[15.5px] leading-relaxed text-[var(--body)]"
+                  className="blog-content"
                   dangerouslySetInnerHTML={{ __html: article.html }}
                 />
               ) : (
-                <div className="space-y-4 text-[15.5px] leading-relaxed text-[var(--body)]">
+                <div className="blog-content">
                   {article.paragraphs.map((para, idx) => (
-                    <p key={idx} className="m-0">
-                      {para}
-                    </p>
+                    <p key={idx}>{para}</p>
                   ))}
                 </div>
               )}
