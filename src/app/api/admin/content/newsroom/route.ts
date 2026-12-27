@@ -10,7 +10,7 @@ import {
 
 const postSchema = z.object({
   id: z.string().uuid().optional(),
-  title: z.string().trim().min(3, 'Title must be at least 3 characters.').max(180),
+  title: z.string().trim().min(3, 'Title must be at least 3 characters.').max(300, 'Title must be 300 characters or fewer.'),
   excerpt: z.string().trim().min(10, 'Description must be at least 10 characters.').max(500),
   content_html: z.string().trim().min(10, 'Body content must be at least 10 characters.').max(30000),
   cover_url: z.string().trim().max(500).optional().default('/assets/news-hero.jpg'),
@@ -49,8 +49,8 @@ export async function POST(request: Request) {
   const cleanTags = parseTags(d.tags).join(', ');
   const sanitizedBody = formatAndSanitizeBody(d.content_html);
   const autoReadTime = estimateReadTime(d.content_html);
-  const seoTitle = d.title.slice(0, 70);
-  const seoDescription = d.excerpt.slice(0, 160);
+  const seoTitle = d.title.slice(0, 180);
+  const seoDescription = d.excerpt.slice(0, 260);
 
   // Ensure slug uniqueness automatically if another post already uses the same title
   let finalSlug = baseSlug;
@@ -125,8 +125,8 @@ export async function PATCH(request: Request) {
       cover_url: d.cover_url || '/assets/news-hero.jpg',
       read_time: autoReadTime,
       status: d.status,
-      seo_title: d.title.slice(0, 70),
-      seo_description: d.excerpt.slice(0, 160),
+      seo_title: d.title.slice(0, 180),
+      seo_description: d.excerpt.slice(0, 260),
       published_at: publishedAt,
       updated_at: new Date().toISOString(),
     })

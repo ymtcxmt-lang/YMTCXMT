@@ -599,17 +599,19 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
                 <div className="mb-4">
                   <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
                     <label htmlFor="wp-title">Title *</label>
-                    <span className={`font-mono font-medium ${title.length > 60 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>
-                      {title.length} / 60 SEO ideal
+                    <span className={`font-mono font-medium ${title.length > 260 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>
+                      {title.length} / 300
                     </span>
                   </div>
-                  <input
+                  <textarea
                     id="wp-title"
                     required
+                    rows={2}
+                    maxLength={300}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Write your article title..."
-                    className="min-h-[52px] w-full rounded-xl border border-slate-300 px-4 text-xl font-extrabold text-[var(--navy-950)] outline-none focus:border-[var(--blue-600)] focus:ring-2 focus:ring-[#005CB9]/15"
+                    className="w-full resize-none rounded-xl border border-slate-300 px-4 py-3 text-xl font-extrabold leading-snug text-[var(--navy-950)] outline-none focus:border-[var(--blue-600)] focus:ring-2 focus:ring-[#005CB9]/15"
                   />
                 </div>
 
@@ -865,8 +867,8 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
                 <div className="truncate text-[11px] text-emerald-700">
                   https://ymtcxmt.online/newsroom/{previewSlug}
                 </div>
-                <div className="mt-0.5 truncate text-[15px] font-bold text-[#1a0dab]">
-                  {(title.trim() || 'Your Article Title').slice(0, 65)}
+                <div className="mt-0.5 line-clamp-2 text-[15px] font-bold text-[#1a0dab]">
+                  {(title.trim() || 'Your Article Title').slice(0, 120)}
                 </div>
                 <div className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-[#4d5156]">
                   {(excerpt.trim() || 'Your short description appears here on Google search...').slice(0, 160)}
