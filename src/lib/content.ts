@@ -39,16 +39,16 @@ export const PLACEHOLDER_TOKEN_PACKS: TokenPack[] = [
     name: 'Starter Pack',
     tokens: 10,
     priceUsd: '$1',
-    priceInr: '[INR_PRICE]',
-    note: 'Pay-per-solution starter credit (editable by admin).',
+    priceInr: '',
+    note: 'Pay-per-solution starter credit.',
   },
   {
     id: 'standard-100',
     name: 'Standard Pack',
     tokens: 100,
     priceUsd: '$10',
-    priceInr: '[INR_PRICE]',
-    note: 'Flexible balance for multiple online resolutions (editable by admin).',
+    priceInr: '',
+    note: 'Flexible balance for multiple online resolutions.',
   },
 ];
 

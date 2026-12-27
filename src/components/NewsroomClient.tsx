@@ -65,13 +65,13 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
           <div className="news-hero-inner">
             <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-sky-400/40 bg-sky-400/15 px-3 py-1 text-xs font-semibold tracking-wider text-sky-200 uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-sky-300" />
-              Official Press &amp; Updates
+              Blog &amp; Updates
             </div>
             <h1 className="m-0 mb-4 text-[clamp(30px,4.2vw,48px)] leading-tight font-extrabold tracking-tight text-white">
               Newsroom
             </h1>
             <p className="m-0 max-w-xl text-[clamp(15px,1.4vw,17.5px)] leading-relaxed text-slate-100/90">
-              Announcements on next-generation DRAM manufacturing platforms, flagship product launches, global industry showcases, and corporate updates.
+              Practical articles and guides on memory, storage, and processor technology, plus helpful updates from our online tech support service.
             </p>
           </div>
         </div>
@@ -125,7 +125,7 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
         <div className="site-container">
           {featured && (
             <>
-              <div className="section-kicker mb-3">Featured Announcement</div>
+              <div className="section-kicker mb-3">Featured Article</div>
               <article className="mb-12 grid overflow-hidden rounded-2xl border border-[var(--border)] bg-white shadow-sm transition hover:shadow-md lg:grid-cols-[1.15fr_1fr]">
                 <div className="relative min-h-[260px] bg-[var(--navy-950)]">
                   <Image
@@ -154,7 +154,7 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
                   </p>
                   <div>
                     <Link href={`/newsroom/${featured.slug}`} className="btn btn-primary">
-                      Read Full Release
+                      Read Full Article
                       <ArrowRight size={16} />
                     </Link>
                   </div>

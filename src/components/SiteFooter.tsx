@@ -59,7 +59,9 @@ export function SiteFooter() {
 
         <div className="footer-bottom">
           <span>{SITE.copyright}</span>
-          <span>Theme Palette: #0B1A47 · #142E7A · #005CB9</span>
+          <span>
+            YMT C XMT is an independent website and is not affiliated with YMTC or CXMT. Shares are prepaid service credits, not equity or an investment.
+          </span>
         </div>
       </div>
     </footer>

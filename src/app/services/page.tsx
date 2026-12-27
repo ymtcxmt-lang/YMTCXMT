@@ -99,9 +99,6 @@ export default function ServicesPage() {
               <div>
                 <div className="section-kicker">Service Catalog</div>
                 <h2 className="section-title">Available Support Categories</h2>
-                <p className="section-desc">
-                  Placeholder catalog entries — editable from the Admin Panel once Phase 5 connects Supabase.
-                </p>
               </div>
             </div>
 

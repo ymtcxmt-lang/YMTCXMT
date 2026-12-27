@@ -127,8 +127,7 @@ Go to **Supabase Dashboard → Authentication → URL Configuration**:
 
 ---
 
-## 7. Local Backup & Running Commands
-- Original static HTML files are preserved untouched in `legacy-backup/`.
+## 7. Running Commands
 - Local dev: `npm run dev`
 - Local production: `npm run build && npm run start`
 

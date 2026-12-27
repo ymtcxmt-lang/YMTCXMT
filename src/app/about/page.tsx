@@ -27,9 +27,6 @@ export default function AboutPage() {
               <p className="m-0">
                 Visitors can browse all educational guides and newsroom posts freely without creating an account. When direct problem-solving is needed, registered users purchase whole-number share credits and only spend shares after approving a clear quote.
               </p>
-              <p className="m-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 text-sm text-[var(--muted)]">
-                Editable company details placeholder: Add your founder story, operating hours, registration number, and regional coverage here. Address: <strong>{SITE.address}</strong>.
-              </p>
             </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/" className="btn btn-primary">Explore Products</Link>

@@ -2,7 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
+import { ArrowRight } from 'lucide-react';
+import { PLACEHOLDER_SERVICES } from '@/lib/content';
 import { PRODUCT_TABS, type ProductTabId } from '@/lib/site';
 
 export function ProductsHome() {
@@ -30,6 +33,24 @@ export function ProductsHome() {
         <div className="cxmt-hero-overlay" aria-hidden="true" />
 
         <div className="site-container cxmt-hero-inner">
+          <div className="max-w-2xl">
+            <h1 className="m-0 mb-3 text-[clamp(26px,4vw,46px)] leading-[1.12] font-extrabold tracking-tight text-white drop-shadow-sm">
+              Online Tech Support for Your PC, Storage and Memory
+            </h1>
+            <p className="m-0 mb-5 max-w-xl text-[clamp(14px,1.4vw,17px)] leading-relaxed text-slate-100/95">
+              Explore memory, storage, and processor guides — or chat online with our team when you need hands-on troubleshooting.
+            </p>
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+              <Link href="/dashboard/requests" className="btn btn-primary">
+                Get Help
+                <ArrowRight size={16} />
+              </Link>
+              <a href="#home-services" className="btn btn-ghost-light">
+                View Services
+              </a>
+            </div>
+          </div>
+
           <nav className="cxmt-breadcrumb" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span className="cxmt-breadcrumb-sep" aria-hidden="true">›</span>
@@ -65,7 +86,7 @@ export function ProductsHome() {
         <div className="overview-grid">
           <div>
             <div className="overview-badge">JEDEC JESD209-6 Standard</div>
-            <h1 className="overview-title">LPDDR6 Low Power Memory Architecture</h1>
+            <h2 className="overview-title">LPDDR6 Low Power Memory Architecture</h2>
             <p className="overview-lead">
               LPDDR6 (Low Power Double Data Rate 6) is manufactured on advanced 10nm-class DRAM nodes (such as 1c and 1δ) using Extreme Ultraviolet (EUV) lithography, and it operates on a dual sub-channel, 24-bit architecture designed to maximize AI data throughput while minimizing power draw.
             </p>
@@ -325,7 +346,7 @@ export function ProductsHome() {
           <div className="overview-grid">
             <div>
               <div className="overview-badge">10nm-Class Mobile DRAM</div>
-              <h1 className="overview-title">LPDDR5 Low-Power Memory Architecture</h1>
+              <h2 className="overview-title">LPDDR5 Low-Power Memory Architecture</h2>
               <p className="overview-lead">
                 LPDDR5 (Low-Power Double Data Rate 5) is a high-speed, power-efficient mobile DRAM manufactured on 10nm-class semiconductor process nodes that stores data using microscopic 1-transistor, 1-capacitor (1T1C) memory cells.
               </p>
@@ -574,7 +595,7 @@ export function ProductsHome() {
           <div className="overview-grid">
             <div>
               <div className="overview-badge">3D NAND &amp; PCIe Storage</div>
-              <h1 className="overview-title">NVMe SSD Architecture &amp; Operation</h1>
+              <h2 className="overview-title">NVMe SSD Architecture &amp; Operation</h2>
               <p className="overview-lead">
                 An NVMe (Non-Volatile Memory Express) SSD stores data using 3D NAND flash memory chips and communicates directly with the CPU over high-speed PCIe lanes. Its operation breaks down into how the memory chips are built and how the drive functions once assembled.
               </p>
@@ -855,7 +876,7 @@ export function ProductsHome() {
           <div className="overview-grid">
             <div>
               <div className="overview-badge">Dynamic Random-Access Memory</div>
-              <h1 className="overview-title">RAM / DRAM Architecture &amp; Manufacturing</h1>
+              <h2 className="overview-title">RAM / DRAM Architecture &amp; Manufacturing</h2>
               <p className="overview-lead">
                 RAM chips store data as tiny electrical charges inside billions of microscopic transistor-capacitor pairs, which are fabricated onto pure silicon wafers through repeated cycles of photolithography, etching, and layering. Modern system RAM is DRAM (Dynamic Random-Access Memory). Here is how it works at a microscopic level and how it is manufactured from raw sand to a finished stick.
               </p>
@@ -1136,7 +1157,7 @@ export function ProductsHome() {
           <div className="overview-grid">
             <div>
               <div className="overview-badge">Central Processing Unit</div>
-              <h1 className="overview-title">CPU Architecture &amp; Manufacturing</h1>
+              <h2 className="overview-title">CPU Architecture &amp; Manufacturing</h2>
               <p className="overview-lead">
                 A CPU is made by transforming purified silicon into billions of microscopic transistor switches through photolithography, and it works by executing binary instructions in a rapid fetch-decode-execute cycle.
               </p>
@@ -1352,7 +1373,7 @@ export function ProductsHome() {
           <div className="overview-grid">
             <div>
               <div className="overview-badge">SIMT Parallel Processing</div>
-              <h1 className="overview-title">GPU Architecture &amp; Manufacturing</h1>
+              <h2 className="overview-title">GPU Architecture &amp; Manufacturing</h2>
               <p className="overview-lead">
                 GPU chips are manufactured through a multi-step semiconductor fabrication process starting from raw silicon sand and operate on the principle of massive parallel processing. While a CPU uses a few complex cores to handle sequential tasks quickly, a GPU packs thousands of smaller, specialized cores onto a single chip to execute millions of simultaneous calculations—primarily for graphics rendering and artificial intelligence.
               </p>
@@ -1573,7 +1594,58 @@ export function ProductsHome() {
       </section>
     </div>
     {/* End Topic Panel: GPU */}
-  
+
+    {/* Online Services Section */}
+    <section id="home-services" className="border-t border-[var(--border)] bg-[var(--surface)] py-16">
+      <div className="site-container">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="section-kicker">Online Technical Support</div>
+            <h2 className="section-title">Need Hands-On Help? Our Services</h2>
+            <p className="section-desc">
+              Submit your problem online, get clear guidance, and use prepaid Shares only when your issue can be solved remotely.
+            </p>
+          </div>
+          <Link href="/services" className="btn btn-outline btn-sm">
+            All Services <ArrowRight size={15} />
+          </Link>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {PLACEHOLDER_SERVICES.map((service) => (
+            <Link
+              key={service.slug}
+              href={`/services/${service.slug}`}
+              className="group flex flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-xs transition hover:-translate-y-1 hover:border-[#005CB9]/35 hover:shadow-md"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden border-b border-[var(--border)] bg-[var(--navy-950)]">
+                <Image
+                  src={service.image}
+                  alt={service.title}
+                  fill
+                  loading="lazy"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover transition duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <span className="badge badge-info mb-2.5 w-fit">{service.category}</span>
+                <h3 className="m-0 mb-2 text-[16px] leading-snug font-bold text-[var(--navy-950)]">
+                  {service.title}
+                </h3>
+                <p className="m-0 mb-4 text-[13.5px] leading-relaxed text-[var(--muted)]">
+                  {service.summary}
+                </p>
+                <span className="mt-auto inline-flex items-center gap-1.5 text-[13.5px] font-bold text-[var(--blue-600)] group-hover:text-[var(--navy-900)]">
+                  Learn More <ArrowRight size={14} />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+
     </main>
   );
 }

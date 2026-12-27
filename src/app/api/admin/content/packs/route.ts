@@ -8,7 +8,7 @@ const packSchema = z.object({
   tokens: z.number().int().positive().max(1_000_000),
   price_usd: z.number().positive(),
   price_inr: z.number().positive().nullable().optional(),
-  price_inr_label: z.string().trim().max(40).optional().default('[INR_PRICE]'),
+  price_inr_label: z.string().trim().max(40).optional().default(''),
   description: z.string().trim().max(260).optional().default(''),
   is_active: z.boolean().default(true),
 });
