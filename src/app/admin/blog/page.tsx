@@ -25,7 +25,7 @@ export default async function AdminBlogPage() {
     <>
       <SiteHeader />
       <main className="flex-1 bg-[var(--surface)] py-10">
-        <div className="site-container">
+        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
           <div className="mb-6">
             <div className="section-kicker">Admin Panel</div>
             <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[var(--navy-950)]">

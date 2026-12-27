@@ -591,13 +591,13 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
             </div>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-[1.55fr_0.85fr]">
-            {/* Left Main Writing Canvas */}
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-[var(--border)] bg-white p-5 shadow-xs sm:p-6">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+            {/* Left Main Writing Canvas — Full Wide WordPress Layout */}
+            <div className="min-w-0 flex-1 space-y-4">
+              <div className="rounded-2xl border border-[var(--border)] bg-white p-5 shadow-xs sm:p-7">
                 {/* Title */}
                 <div className="mb-4">
-                  <div className="mb-1 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
+                  <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
                     <label htmlFor="wp-title">Title *</label>
                     <span className={`font-mono font-medium ${title.length > 60 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>
                       {title.length} / 60 SEO ideal
@@ -609,13 +609,13 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Write your article title..."
-                    className="min-h-[48px] w-full rounded-xl border border-slate-300 px-4 text-lg font-bold text-[var(--navy-950)] outline-none focus:border-[var(--blue-600)]"
+                    className="min-h-[52px] w-full rounded-xl border border-slate-300 px-4 text-xl font-extrabold text-[var(--navy-950)] outline-none focus:border-[var(--blue-600)] focus:ring-2 focus:ring-[#005CB9]/15"
                   />
                 </div>
 
                 {/* Description */}
                 <div className="mb-5">
-                  <div className="mb-1 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
+                  <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-[var(--ink)]">
                     <label htmlFor="wp-desc">Description (SEO Summary) *</label>
                     <span className={`font-mono font-medium ${excerpt.length > 160 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>
                       {excerpt.length} / 160 SEO ideal
@@ -624,11 +624,11 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
                   <textarea
                     id="wp-desc"
                     required
-                    rows={2}
+                    rows={3}
                     value={excerpt}
                     onChange={(e) => setExcerpt(e.target.value)}
                     placeholder="Short description shown on Google search and social shares..."
-                    className="w-full rounded-xl border border-slate-300 p-3 text-sm outline-none focus:border-[var(--blue-600)]"
+                    className="w-full rounded-xl border border-slate-300 p-3.5 text-sm leading-relaxed outline-none focus:border-[var(--blue-600)] focus:ring-2 focus:ring-[#005CB9]/15"
                   />
                 </div>
 
@@ -642,7 +642,7 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
                   </div>
 
                   {/* Sticky Formatting & Embed Toolbar */}
-                  <div className="flex flex-wrap items-center gap-0.5 rounded-t-xl border border-slate-300 bg-[var(--surface)] p-2">
+                  <div className="sticky top-[var(--header-h)] z-20 flex flex-wrap items-center gap-0.5 rounded-t-xl border border-slate-300 bg-[var(--surface)] p-2 shadow-xs">
                     <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => exec('undo')} className={tbBtn} title="Undo">
                       <Undo2 size={15} />
                     </button>
@@ -770,15 +770,15 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
                       suppressContentEditableWarning
                       onInput={syncHtmlFromEditor}
                       onBlur={saveSelection}
-                      className="blog-content min-h-[380px] w-full rounded-b-xl border border-t-0 border-slate-300 bg-white p-5 outline-none focus:border-[var(--blue-600)]"
+                      className="blog-content min-h-[580px] w-full rounded-b-xl border border-t-0 border-slate-300 bg-white p-6 outline-none focus:border-[var(--blue-600)] sm:p-8"
                       aria-label="Rich article editor"
                     />
                   ) : (
                     <textarea
                       value={html}
                       onChange={(e) => setHtml(e.target.value)}
-                      rows={16}
-                      className="min-h-[380px] w-full rounded-b-xl border border-t-0 border-slate-300 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-100 outline-none"
+                      rows={24}
+                      className="min-h-[580px] w-full rounded-b-xl border border-t-0 border-slate-300 bg-slate-950 p-5 font-mono text-xs leading-relaxed text-slate-100 outline-none"
                       aria-label="HTML source editor"
                     />
                   )}
@@ -786,8 +786,8 @@ export function BlogEditorClient({ posts }: { posts: BlogPostRow[] }) {
               </div>
             </div>
 
-            {/* Right Sidebar Settings (WordPress Style) */}
-            <aside className="space-y-4">
+            {/* Right Sidebar Settings (Compact 320px WordPress Sidebar) */}
+            <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-[calc(var(--header-h)+16px)] lg:w-[320px]">
               {/* Publish Box */}
               <div className="rounded-2xl border border-[var(--border)] bg-white p-5 shadow-xs">
                 <h3 className="m-0 mb-3 text-sm font-extrabold text-[var(--navy-950)]">Publish</h3>
