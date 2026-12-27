@@ -24,6 +24,8 @@ export function ProductsHome() {
           src="/assets/hero-ssd.jpg"
           alt="NVMe M.2 and SATA SSD storage modules"
           className="cxmt-hero-img"
+          fetchPriority="high"
+          decoding="async"
         />
         <div className="cxmt-hero-overlay" aria-hidden="true" />
 
@@ -88,7 +90,7 @@ export function ProductsHome() {
           </div>
 
           <div className="media-frame">
-            <img src="/assets/lpddr6-chip.jpg" alt="LPDDR6 Memory chips package and ball grid array" />
+            <img src="/assets/lpddr6-chip.jpg" alt="LPDDR6 Memory chips package and ball grid array" loading="eager" decoding="async" />
             <div className="media-caption">
               <span>LPDDR6 Memory Chips</span>
               <span className="mono-tag">Dual Sub-Channel · 24-bit</span>
@@ -348,7 +350,7 @@ export function ProductsHome() {
             </div>
 
             <div className="media-frame">
-              <img src="/assets/lpddr5-chip.jpg" alt="LPDDR5 Memory chips package and ball grid array" />
+              <img src="/assets/lpddr5-chip.jpg" alt="LPDDR5 Memory chips package and ball grid array" loading="lazy" decoding="async" />
               <div className="media-caption">
                 <span>LPDDR5 Memory Chips</span>
                 <span className="mono-tag">10nm-class · Mobile DRAM</span>
@@ -597,7 +599,7 @@ export function ProductsHome() {
             </div>
 
             <div className="media-frame">
-              <img src="/assets/nvme-dual.jpg" alt="M.2 NVMe SSD alongside SATA SSD storage unit" />
+              <img src="/assets/nvme-dual.jpg" alt="M.2 NVMe SSD alongside SATA SSD storage unit" loading="lazy" decoding="async" />
               <div className="media-caption">
                 <span>NVMe M.2 &amp; SATA Form Factors</span>
                 <span className="mono-tag">Direct PCIe vs SATA</span>
@@ -608,14 +610,14 @@ export function ProductsHome() {
           {/* Visual Hardware Gallery */}
           <div className="chip-gallery" aria-label="NVMe SSD module visuals">
             <div className="chip-card">
-              <img src="/assets/nvme-cyan.jpg" alt="M.2 NVMe SSD PCB layout with controller and NAND packages" loading="lazy" />
+              <img src="/assets/nvme-cyan.jpg" alt="M.2 NVMe SSD PCB layout with controller and NAND packages" loading="lazy" decoding="async" />
               <div className="chip-card-foot">
                 <span className="chip-card-title">M.2 NVMe PCB Architecture</span>
                 <span className="chip-card-sub">Controller + 3D NAND + Cache</span>
               </div>
             </div>
             <div className="chip-card">
-              <img src="/assets/nvme-gold.jpg" alt="High-speed NVMe SSD module close-up with gold PCIe edge connector" loading="lazy" />
+              <img src="/assets/nvme-gold.jpg" alt="High-speed NVMe SSD module close-up with gold PCIe edge connector" loading="lazy" decoding="async" />
               <div className="chip-card-foot">
                 <span className="chip-card-title">High-Speed PCIe Edge Interface</span>
                 <span className="chip-card-sub">Multi-Lane Direct CPU Link</span>
@@ -878,7 +880,7 @@ export function ProductsHome() {
             </div>
 
             <div className="media-frame">
-              <img src="/assets/ram-sodimm.jpg" alt="Client SODIMM DRAM memory module with gold contact pins" />
+              <img src="/assets/ram-sodimm.jpg" alt="Client SODIMM DRAM memory module with gold contact pins" loading="lazy" decoding="async" />
               <div className="media-caption">
                 <span>Client SODIMM DRAM Module</span>
                 <span className="mono-tag">Compact System Memory</span>
@@ -888,7 +890,7 @@ export function ProductsHome() {
 
           {/* Wide Server DRAM Showcase (no duplicate image) */}
           <div className="media-frame" style={{ marginTop: "36px" }}>
-            <img src="/assets/ram-server.jpg" alt="Enterprise green server DRAM DIMM modules installed in a data center rack" style={{ maxHeight: "400px", objectFit: "cover" }} />
+            <img src="/assets/ram-server.jpg" alt="Enterprise green server DRAM DIMM modules installed in a data center rack" style={{ maxHeight: "400px", objectFit: "cover" }} loading="lazy" decoding="async" />
             <div className="media-caption">
               <span>Enterprise Server DRAM Modules</span>
               <span className="mono-tag">High-Density Data Center Memory Array</span>
@@ -1159,7 +1161,7 @@ export function ProductsHome() {
             </div>
 
             <div className="media-frame">
-              <img src="/assets/cpu-blue.jpg" alt="CPU Central Processing Unit lifted over illuminated socket pins" />
+              <img src="/assets/cpu-blue.jpg" alt="CPU Central Processing Unit lifted over illuminated socket pins" loading="lazy" decoding="async" />
               <div className="media-caption">
                 <span>Central Processing Unit (CPU)</span>
                 <span className="mono-tag">Billions of Transistors</span>
@@ -1169,7 +1171,7 @@ export function ProductsHome() {
 
           {/* Wide Processor Package Showcase (no duplicate image) */}
           <div className="media-frame" style={{ marginTop: "36px" }}>
-            <img src="/assets/cpu-gold.jpg" alt="Processor die mounted on substrate with gold pin array" style={{ maxHeight: "400px", objectFit: "cover" }} />
+            <img src="/assets/cpu-gold.jpg" alt="Processor die mounted on substrate with gold pin array" style={{ maxHeight: "400px", objectFit: "cover" }} loading="lazy" decoding="async" />
             <div className="media-caption">
               <span>Processor Die &amp; Substrate Packaging</span>
               <span className="mono-tag">Multi-Layer Copper Interconnects</span>
@@ -1375,7 +1377,7 @@ export function ProductsHome() {
             </div>
 
             <div className="media-frame">
-              <img src="/assets/gpu-die.jpg" alt="Exposed silicon GPU die mounted on substrate with PCB circuit traces" />
+              <img src="/assets/gpu-die.jpg" alt="Exposed silicon GPU die mounted on substrate with PCB circuit traces" loading="lazy" decoding="async" />
               <div className="media-caption">
                 <span>GPU Silicon Die &amp; Substrate</span>
                 <span className="mono-tag">CUDA / Stream / Tensor / RT</span>

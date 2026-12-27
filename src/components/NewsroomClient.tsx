@@ -59,7 +59,7 @@ export function NewsroomClient({ articles }: NewsroomClientProps) {
     <main className="flex-1 bg-[var(--surface)]">
       {/* Newsroom Hero Banner (Exact Preserved Style) */}
       <section className="news-hero">
-        <img src="/assets/news-hero.jpg" alt="" className="news-hero-bg" aria-hidden="true" />
+        <img src="/assets/news-hero.jpg" alt="" className="news-hero-bg" aria-hidden="true" fetchPriority="high" decoding="async" />
         <div className="news-hero-overlay" aria-hidden="true" />
         <div className="site-container">
           <div className="news-hero-inner">

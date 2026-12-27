@@ -35,7 +35,11 @@ export async function POST(request: Request) {
     const path = `covers/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
     const { error: uploadErr } = await supabase.storage
       .from('public-media')
-      .upload(path, await file.arrayBuffer(), { contentType: file.type, upsert: false });
+      .upload(path, await file.arrayBuffer(), {
+        contentType: file.type,
+        cacheControl: '31536000',
+        upsert: false,
+      });
 
     if (uploadErr) return NextResponse.json({ error: uploadErr.message }, { status: 500 });
 
