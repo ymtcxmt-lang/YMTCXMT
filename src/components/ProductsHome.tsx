@@ -1,26 +1,21 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useSearchParams } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
+import { TabFromUrl } from '@/components/TabFromUrl';
 import { PLACEHOLDER_SERVICES } from '@/lib/content';
 import { PRODUCT_TABS, type ProductTabId } from '@/lib/site';
 
 export function ProductsHome() {
-  const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<ProductTabId>('lpddr6');
-
-  useEffect(() => {
-    const tabParam = searchParams.get('tab');
-    if (tabParam && PRODUCT_TABS.some((t) => t.id === tabParam)) {
-      setActiveTab(tabParam as ProductTabId);
-    }
-  }, [searchParams]);
 
   return (
     <main className="flex-1 bg-white">
+      <Suspense fallback={null}>
+        <TabFromUrl onTab={setActiveTab} />
+      </Suspense>
       {/* Hero Banner (Exact Preserved Banner) */}
       <section className="cxmt-hero" aria-label="Products Hero">
         <img

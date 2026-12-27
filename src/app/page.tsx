@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -37,9 +36,7 @@ export default function HomePage() {
         }}
       />
       <SiteHeader transparent />
-      <Suspense fallback={<main className="flex-1 bg-white min-h-[60vh]" />}>
-        <ProductsHome />
-      </Suspense>
+      <ProductsHome />
       <SiteFooter />
     </>
   );
