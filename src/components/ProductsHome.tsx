@@ -1,21 +1,12 @@
-'use client';
-
-import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight } from 'lucide-react';
-import { TabFromUrl } from '@/components/TabFromUrl';
+import { ProductTabs } from '@/components/ProductTabs';
 import { PLACEHOLDER_SERVICES } from '@/lib/content';
-import { PRODUCT_TABS, type ProductTabId } from '@/lib/site';
 
 export function ProductsHome() {
-  const [activeTab, setActiveTab] = useState<ProductTabId>('lpddr6');
-
   return (
     <main className="flex-1 bg-white">
-      <Suspense fallback={null}>
-        <TabFromUrl onTab={setActiveTab} />
-      </Suspense>
       {/* Hero Banner (Exact Preserved Banner) */}
       <section className="cxmt-hero" aria-label="Products Hero">
         <img
@@ -54,28 +45,11 @@ export function ProductsHome() {
         </div>
       </section>
 
-      {/* Sub-Navigation Tab Strip (One tab per topic) */}
-      <div className="cxmt-subnav" role="tablist" aria-label="Product topics">
-        <div className="site-container cxmt-subnav-inner">
-          {PRODUCT_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`cxmt-subtab ${activeTab === tab.id ? 'active' : ''}`}
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Exact Preserved Topic Panels (LPDDR6, LPDDR5, NVMe SSD, RAM/DRAM, CPU, GPU) */}
-      {/* Topic Panel: LPDDR6 (Overview + Working Principle + Manufacturing Process) */}
-    <div id="topic-lpddr6" className={activeTab === 'lpddr6' ? 'block' : 'hidden'} role="tabpanel" data-topic-panel="lpddr6">
-      {/* LPDDR6 Overview Section */}
+      <ProductTabs
+        panels={{
+          lpddr6: (
+            <>
+              {/* LPDDR6 Overview Section */}
       <section id="lpddr6-overview" className="lpddr-overview">
       <div className="site-container">
         <div className="overview-grid">
@@ -330,12 +304,11 @@ export function ProductsHome() {
         </div>
       </div>
     </section>
-    </div>
-    {/* End Topic Panel: LPDDR6 */}
-
-    {/* Topic Panel: LPDDR5 (Overview + Manufacturing Process + Working Principle) */}
-    <div id="topic-lpddr5" className={activeTab === 'lpddr5' ? 'block' : 'hidden'} role="tabpanel" data-topic-panel="lpddr5">
-      {/* LPDDR5 Overview Section */}
+            </>
+          ),
+          lpddr5: (
+            <>
+              {/* LPDDR5 Overview Section */}
       <section id="lpddr5-overview" className="lpddr-overview">
         <div className="site-container">
           <div className="overview-grid">
@@ -579,12 +552,11 @@ export function ProductsHome() {
           </div>
         </div>
       </section>
-    </div>
-    {/* End Topic Panel: LPDDR5 */}
-
-    {/* Topic Panel: NVMe SSD (Overview + Manufacturing Process + Working Principle) */}
-    <div id="topic-nvme" className={activeTab === 'nvme' ? 'block' : 'hidden'} role="tabpanel" data-topic-panel="nvme">
-      {/* NVMe SSD Overview Section */}
+            </>
+          ),
+          nvme: (
+            <>
+              {/* NVMe SSD Overview Section */}
       <section id="nvme-overview" className="lpddr-overview">
         <div className="site-container">
           <div className="overview-grid">
@@ -860,12 +832,11 @@ export function ProductsHome() {
           </div>
         </div>
       </section>
-    </div>
-    {/* End Topic Panel: NVMe SSD */}
-
-    {/* Topic Panel: RAM / DRAM (Overview + Working Principle + Manufacturing Process) */}
-    <div id="topic-dram" className={activeTab === 'dram' ? 'block' : 'hidden'} role="tabpanel" data-topic-panel="dram">
-      {/* RAM / DRAM Overview Section */}
+            </>
+          ),
+          dram: (
+            <>
+              {/* RAM / DRAM Overview Section */}
       <section id="dram-overview" className="lpddr-overview">
         <div className="site-container">
           <div className="overview-grid">
@@ -1141,12 +1112,11 @@ export function ProductsHome() {
           </div>
         </div>
       </section>
-    </div>
-    {/* End Topic Panel: RAM / DRAM */}
-
-    {/* Topic Panel: CPU (Overview + Manufacturing Process + Working Principle) */}
-    <div id="topic-cpu" className={activeTab === 'cpu' ? 'block' : 'hidden'} role="tabpanel" data-topic-panel="cpu">
-      {/* CPU Overview Section */}
+            </>
+          ),
+          cpu: (
+            <>
+              {/* CPU Overview Section */}
       <section id="cpu-overview" className="lpddr-overview">
         <div className="site-container">
           <div className="overview-grid">
@@ -1357,12 +1327,11 @@ export function ProductsHome() {
           </article>
         </div>
       </section>
-    </div>
-    {/* End Topic Panel: CPU */}
-
-    {/* Topic Panel: GPU (Overview + Manufacturing Process + Working Principle) */}
-    <div id="topic-gpu" className={activeTab === 'gpu' ? 'block' : 'hidden'} role="tabpanel" data-topic-panel="gpu">
-      {/* GPU Overview Section */}
+            </>
+          ),
+          gpu: (
+            <>
+              {/* GPU Overview Section */}
       <section id="gpu-overview" className="lpddr-overview">
         <div className="site-container">
           <div className="overview-grid">
@@ -1587,10 +1556,12 @@ export function ProductsHome() {
           </article>
         </div>
       </section>
-    </div>
-    {/* End Topic Panel: GPU */}
+            </>
+          ),
+        }}
+      />
 
-    {/* Online Services Section */}
+      {/* Online Services Section */}
     <section id="home-services" className="border-t border-[var(--border)] bg-[var(--surface)] py-16">
       <div className="site-container">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -1640,7 +1611,6 @@ export function ProductsHome() {
         </div>
       </div>
     </section>
-
     </main>
   );
 }
