@@ -239,3 +239,64 @@ export async function createPrivateSignedUrl(
   if (error || !data?.signedUrl) return null;
   return data.signedUrl;
 }
+
+/**
+ * Uploads a public blog image (cover or inline article media) to:
+ * 1) ImageKit (public CDN with auto WebP/AVIF & max-width 1600px optimization)
+ * 2) Supabase public-media bucket (automatic fallback if ImageKit is not configured)
+ */
+export async function uploadPublicImage(
+  supabase: SupabaseClient,
+  folder: string,
+  fileName: string,
+  bytes: ArrayBuffer,
+  contentType: string
+): Promise<{ url: string; provider: 'imagekit' | 'supabase' }> {
+  if (isImageKitConfigured()) {
+    const cleanFolder = '/' + folder.replace(/^\/+|\/+$/g, '');
+    const form = new FormData();
+    form.append('file', new Blob([bytes], { type: contentType }), fileName);
+    form.append('fileName', fileName);
+    form.append('folder', cleanFolder);
+    form.append('isPrivateFile', 'false');
+    form.append('useUniqueFileName', 'false');
+
+    const res = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+      method: 'POST',
+      headers: { Authorization: getImageKitAuthHeader() },
+      body: form,
+    });
+
+    const data = (await res.json().catch(() => ({}))) as {
+      url?: string;
+      message?: string;
+    };
+
+    if (!res.ok || !data.url) {
+      throw new Error(data.message || `ImageKit upload failed (${res.status}).`);
+    }
+
+    const optimizedUrl = data.url.includes('?')
+      ? data.url
+      : `${data.url}?tr=w-1600,c-at_max,f-auto,q-82`;
+
+    return { url: optimizedUrl, provider: 'imagekit' };
+  }
+
+  const cleanFolder = folder.replace(/^\/+|\/+$/g, '');
+  const path = cleanFolder ? `${cleanFolder}/${fileName}` : fileName;
+  const { error: uploadErr } = await supabase.storage
+    .from('public-media')
+    .upload(path, bytes, {
+      contentType,
+      cacheControl: '31536000',
+      upsert: false,
+    });
+
+  if (uploadErr) {
+    throw new Error(uploadErr.message);
+  }
+
+  const { data } = supabase.storage.from('public-media').getPublicUrl(path);
+  return { url: data.publicUrl, provider: 'supabase' };
+}
