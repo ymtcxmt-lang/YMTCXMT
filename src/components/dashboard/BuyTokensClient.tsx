@@ -18,6 +18,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { computeSharesPerDollar, formatUnitUsdRate } from '@/lib/share-rate';
 
 interface Pack {
   id: string;
@@ -47,25 +48,31 @@ interface BuyTokensClientProps {
   settings: CryptoSettings | null;
 }
 
-const MIN_CUSTOM_TOKENS = 10;
-const STEP_TOKENS = 10;
-
 export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
+  const sharesPerDollar = useMemo(() => computeSharesPerDollar(packs), [packs]);
+  const minCustomTokens = sharesPerDollar;
+  const stepTokens = sharesPerDollar;
+
   const [mode, setMode] = useState<'packs' | 'custom'>('packs');
   const [selectedPackId, setSelectedPackId] = useState(packs[0]?.id || '');
-  const [customTokens, setCustomTokens] = useState<number>(100);
+  const [customTokens, setCustomTokens] = useState<number>(() => 10 * computeSharesPerDollar(packs));
 
-  // Derive unit rate from smallest active pack (defaults to $0.10/share = $1 for 10)
+  // Derive unit rate from smallest positive-price active pack (defaults to $0.10/share = $1 for 10)
   const usdRate = useMemo(() => {
-    const basePack = packs.find((p) => p.tokens > 0);
-    return basePack ? Number(basePack.price_usd) / basePack.tokens : 0.1;
+    const candidates = packs
+      .filter((p) => Number(p.tokens) > 0 && Number(p.price_usd) > 0)
+      .sort((a, b) => Number(a.price_usd) - Number(b.price_usd));
+    const basePack = candidates[0];
+    return basePack ? Number(basePack.price_usd) / Number(basePack.tokens) : 0.1;
   }, [packs]);
+
+  const formattedUnitRate = formatUnitUsdRate(usdRate);
 
   const selectedPack = packs.find((p) => p.id === selectedPackId) || packs[0] || null;
   const activeTokens =
     mode === 'packs' && selectedPack
       ? selectedPack.tokens
-      : Math.max(MIN_CUSTOM_TOKENS, customTokens);
+      : Math.max(minCustomTokens, customTokens);
 
   const totalUsd = useMemo(() => {
     if (mode === 'packs' && selectedPack) return Number(selectedPack.price_usd);
@@ -121,7 +128,7 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
 
   const adjustTokens = (delta: number) => {
     setCustomTokens((prev) =>
-      Math.max(MIN_CUSTOM_TOKENS, (Number.isFinite(prev) ? prev : MIN_CUSTOM_TOKENS) + delta)
+      Math.max(minCustomTokens, (Number.isFinite(prev) ? prev : minCustomTokens) + delta)
     );
   };
 
@@ -211,7 +218,7 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
               Purchase
             </h2>
             <p className="m-0 mt-0.5 text-xs text-[var(--muted)] sm:text-sm">
-              Buy Packs or Custom Shares (${usdRate.toFixed(2)}/share) via Crypto
+              Buy Packs or Custom Shares ($1 = {sharesPerDollar.toLocaleString('en-US')} shares · ${formattedUnitRate}/share)
             </p>
           </div>
         </div>
@@ -279,7 +286,9 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
                     >
                       <div className="mb-1.5 flex w-full items-center justify-between gap-2">
                         <strong className="text-sm text-[var(--navy-950)]">{pack.name}</strong>
-                        <span className="badge badge-info font-mono">{pack.tokens} shares</span>
+                        <span className="badge badge-info font-mono">
+                          {pack.tokens.toLocaleString('en-US')} shares
+                        </span>
                       </div>
                       <div className="font-mono text-xl font-extrabold text-[var(--navy-950)]">
                         ${Number(pack.price_usd).toFixed(2)}
@@ -296,12 +305,12 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
               htmlFor="custom-tokens"
               className="mb-2.5 block text-sm font-bold text-[var(--navy-950)]"
             >
-              Number of Shares (Min {MIN_CUSTOM_TOKENS})
+              Number of Shares (Min {minCustomTokens.toLocaleString('en-US')})
             </label>
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => adjustTokens(-STEP_TOKENS)}
+                onClick={() => adjustTokens(-stepTokens)}
                 aria-label="Decrease shares"
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--navy-950)] transition hover:border-[var(--blue-600)] hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
               >
@@ -310,18 +319,18 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
               <input
                 id="custom-tokens"
                 type="number"
-                min={MIN_CUSTOM_TOKENS}
+                min={minCustomTokens}
                 step={1}
                 value={customTokens}
                 onChange={(e) => {
                   const val = Math.floor(Number(e.target.value));
-                  setCustomTokens(Number.isFinite(val) ? Math.max(1, val) : MIN_CUSTOM_TOKENS);
+                  setCustomTokens(Number.isFinite(val) ? Math.max(1, val) : minCustomTokens);
                 }}
                 className="h-12 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-center font-mono text-xl font-extrabold text-[var(--navy-950)] outline-none transition focus:border-[var(--blue-600)] focus:bg-white focus:ring-2 focus:ring-[#005CB9]/15"
               />
               <button
                 type="button"
-                onClick={() => adjustTokens(STEP_TOKENS)}
+                onClick={() => adjustTokens(stepTokens)}
                 aria-label="Increase shares"
                 className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--navy-950)] transition hover:border-[var(--blue-600)] hover:bg-[var(--blue-50)] hover:text-[var(--blue-600)]"
               >
@@ -335,11 +344,15 @@ export function BuyTokensClient({ packs, settings }: BuyTokensClientProps) {
         <div className="mb-5 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
           <div className="mb-2 flex items-center justify-between text-sm">
             <span className="text-[var(--muted)]">Price per Share</span>
-            <span className="font-mono font-bold text-[var(--navy-950)]">${usdRate.toFixed(2)}</span>
+            <span className="font-mono font-bold text-[var(--navy-950)]">
+              ${formattedUnitRate} ($1 = {sharesPerDollar.toLocaleString('en-US')})
+            </span>
           </div>
           <div className="mb-3 flex items-center justify-between text-sm">
             <span className="text-[var(--muted)]">Shares</span>
-            <span className="font-mono font-bold text-[var(--navy-950)]">{activeTokens}</span>
+            <span className="font-mono font-bold text-[var(--navy-950)]">
+              {activeTokens.toLocaleString('en-US')}
+            </span>
           </div>
           <div className="flex items-center justify-between border-t border-[var(--border)] pt-3">
             <span className="text-sm font-bold text-[var(--navy-950)]">Total Amount</span>

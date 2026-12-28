@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 
@@ -32,6 +33,12 @@ export async function PATCH(request: Request) {
     .eq('id', id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+
+  revalidatePath('/services');
+  revalidatePath('/services/[slug]', 'page');
+  revalidatePath('/dashboard/buy-tokens');
+  revalidatePath('/admin/content');
+
   return NextResponse.json({ ok: true });
 }
 

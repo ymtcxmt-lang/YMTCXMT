@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Newspaper, Save } from 'lucide-react';
+import { Newspaper, Save, SlidersHorizontal } from 'lucide-react';
+import { computeSharesPerDollar, formatUnitUsdRate, formatUsdPrice } from '@/lib/share-rate';
 
 export interface CmsPack {
   id: string;
@@ -42,6 +43,46 @@ export function AdminContentClient({
 
   const [packEdits, setPackEdits] = useState<CmsPack[]>(packs);
   const [settingEdits, setSettingEdits] = useState<CmsPaymentSetting[]>(settings);
+  const [rateInput, setRateInput] = useState<string>(() =>
+    String(computeSharesPerDollar(packs))
+  );
+
+  const parsedRate = Number(rateInput);
+  const isValidRate = Number.isInteger(parsedRate) && parsedRate >= 1 && parsedRate <= 10_000;
+
+  const updateGlobalRate = async () => {
+    if (!isValidRate) {
+      setFeedback({ type: 'err', msg: 'Enter a whole number between 1 and 10,000 shares per $1.' });
+      return;
+    }
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch('/api/admin/content/rate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sharesPerDollar: parsedRate }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setFeedback({ type: 'err', msg: data.error || 'Failed to update share rate.' });
+      } else {
+        if (Array.isArray(data.packs) && data.packs.length > 0) {
+          setPackEdits(data.packs);
+        }
+        setRateInput(String(data.sharesPerDollar));
+        setFeedback({
+          type: 'ok',
+          msg: `Updated rate everywhere: $1 = ${data.sharesPerDollar.toLocaleString('en-US')} Shares.`,
+        });
+        router.refresh();
+      }
+    } catch {
+      setFeedback({ type: 'err', msg: 'Network error while updating rate.' });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const savePack = async (pack: CmsPack) => {
     setBusy(true);
@@ -124,7 +165,64 @@ export function AdminContentClient({
 
       {/* Share Packs */}
       {tab === 'packs' && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="space-y-6">
+          {/* Global Share Exchange Rate Control */}
+          <div className="rounded-2xl border border-[#DCEBFA] bg-[var(--blue-50)] p-6 shadow-xs">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0">
+                <div className="mb-1 inline-flex items-center gap-1.5 text-xs font-bold tracking-wider text-[var(--blue-600)] uppercase">
+                  <SlidersHorizontal size={14} />
+                  Global Exchange Rate
+                </div>
+                <h2 className="m-0 text-lg font-extrabold text-[var(--navy-950)]">
+                  Shares per $1 USD
+                </h2>
+                <p className="m-0 mt-1 text-xs leading-relaxed text-[var(--body)]">
+                  Changing this automatically updates all share packs, the Services page, and Buy Shares across the entire site.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+                <span className="font-mono text-sm font-bold text-[var(--navy-950)]">$1 =</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={10000}
+                  step={1}
+                  aria-label="Shares per 1 USD"
+                  value={rateInput}
+                  onChange={(e) => setRateInput(e.target.value)}
+                  className="min-h-[42px] w-28 rounded-lg border border-[var(--border-strong)] bg-white px-3 text-center font-mono text-base font-extrabold text-[var(--navy-950)] outline-none focus:border-[var(--blue-600)] focus:ring-2 focus:ring-[#005CB9]/15"
+                />
+                <span className="text-sm font-semibold text-[var(--body)]">Shares</span>
+                <button
+                  type="button"
+                  disabled={busy || !isValidRate}
+                  onClick={updateGlobalRate}
+                  className="btn btn-primary btn-sm min-h-[42px]"
+                >
+                  <Save size={14} />
+                  Update Rate Everywhere
+                </button>
+              </div>
+            </div>
+
+            {isValidRate && packEdits.length > 0 && (
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#DCEBFA] pt-3 text-xs text-[var(--navy-900)]">
+                <span className="font-bold">Preview:</span>
+                <span className="font-mono">
+                  ${formatUnitUsdRate(1 / parsedRate)}/share
+                </span>
+                {packEdits.map((p) => (
+                  <span key={p.id} className="rounded-md bg-white px-2 py-0.5 font-mono font-semibold text-[var(--navy-950)]">
+                    {p.name} ({formatUsdPrice(p.price_usd)}) →{' '}
+                    {Math.max(1, Math.round(Number(p.price_usd) * parsedRate)).toLocaleString('en-US')} Shares
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
           {packEdits.map((pack, idx) => (
             <div key={pack.id} className="rounded-2xl border border-[var(--border)] bg-white p-6 shadow-xs">
               <h3 className="m-0 mb-3 text-base font-extrabold text-[var(--navy-950)]">{pack.name}</h3>
@@ -221,6 +319,7 @@ export function AdminContentClient({
               </button>
             </div>
           ))}
+          </div>
         </div>
       )}
 

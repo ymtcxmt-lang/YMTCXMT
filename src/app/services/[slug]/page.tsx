@@ -6,13 +6,14 @@ import { ArrowLeft, CheckCircle2, Info } from 'lucide-react';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PLACEHOLDER_SERVICES } from '@/lib/content';
+import { createClient } from '@/lib/supabase/server';
+import { computeSharesPerDollar, DEFAULT_SHARES_PER_DOLLAR } from '@/lib/share-rate';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  return PLACEHOLDER_SERVICES.map((service) => ({ slug: service.slug }));
 }
 
 import { buildMetadata } from '@/lib/seo';
@@ -35,6 +36,22 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const service = PLACEHOLDER_SERVICES.find((s) => s.slug === slug);
   if (!service) notFound();
+
+  let sharesPerDollar = DEFAULT_SHARES_PER_DOLLAR;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from('token_packs')
+      .select('tokens, price_usd, is_active')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+    if (data && data.length > 0) {
+      sharesPerDollar = computeSharesPerDollar(data);
+    }
+  } catch {
+    // Graceful fallback to default rate
+  }
+  const dynamicRateNote = `Quoted per request by admin (starting packs: $1 = ${sharesPerDollar.toLocaleString('en-US')} shares)`;
 
   const base = SITE.url.replace(/\/$/, '');
   return (
@@ -108,7 +125,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
               <div className="mb-7 flex items-start gap-3 rounded-xl border border-[#DCEBFA] bg-[var(--blue-50)] p-4 text-sm text-[var(--navy-900)]">
                 <Info size={18} className="mt-0.5 shrink-0 text-[var(--blue-600)]" />
                 <div>
-                  <strong>Pricing &amp; Flow:</strong> {service.tokenNote}. Sign in to manage your wallet balance and live support chat.
+                  <strong>Pricing &amp; Flow:</strong> {dynamicRateNote}. Sign in to manage your wallet balance and live support chat.
                 </div>
               </div>
 

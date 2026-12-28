@@ -5,6 +5,24 @@ import { ArrowRight, CheckCircle2, Coins, MessageSquareText, ShieldCheck } from 
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { PLACEHOLDER_SERVICES, PLACEHOLDER_TOKEN_PACKS } from '@/lib/content';
+import { createClient } from '@/lib/supabase/server';
+import {
+  computeSharesPerDollar,
+  DEFAULT_SHARES_PER_DOLLAR,
+  formatUsdPrice,
+} from '@/lib/share-rate';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+interface DisplayPack {
+  id: string;
+  name: string;
+  tokens: number;
+  priceUsd: string;
+  priceUsdNumber: number;
+  note: string;
+}
 
 export const metadata: Metadata = {
   title: 'Online Technical Services',
@@ -35,7 +53,46 @@ const STEPS = [
   },
 ];
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  let packs: DisplayPack[] = PLACEHOLDER_TOKEN_PACKS.map((p) => ({
+    id: p.id,
+    name: p.name,
+    tokens: p.tokens,
+    priceUsd: p.priceUsd,
+    priceUsdNumber: Number(p.priceUsd.replace(/[^0-9.]/g, '')) || 1,
+    note: p.note,
+  }));
+
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from('token_packs')
+      .select('id, name, tokens, price_usd, description, is_active')
+      .eq('is_active', true)
+      .order('sort_order', { ascending: true });
+
+    if (data && data.length > 0) {
+      packs = data.map((p) => ({
+        id: p.id,
+        name: p.name,
+        tokens: Number(p.tokens),
+        priceUsd: formatUsdPrice(p.price_usd),
+        priceUsdNumber: Number(p.price_usd),
+        note: p.description || 'Share credit pack for online support.',
+      }));
+    }
+  } catch {
+    // Graceful fallback to placeholder packs if DB is temporarily unavailable
+  }
+
+  const sharesPerDollar =
+    packs.length > 0
+      ? computeSharesPerDollar(
+          packs.map((p) => ({ tokens: p.tokens, price_usd: p.priceUsdNumber, is_active: true }))
+        )
+      : DEFAULT_SHARES_PER_DOLLAR;
+  const dynamicRateNote = `Quoted per request by admin (starting packs: $1 = ${sharesPerDollar.toLocaleString('en-US')} shares)`;
+
   return (
     <>
       <SiteHeader />
@@ -122,7 +179,7 @@ export default function ServicesPage() {
                     <h3 className="m-0 mb-2 text-xl font-bold text-[var(--navy-950)]">{service.title}</h3>
                     <p className="m-0 mb-4 text-sm leading-relaxed text-[var(--muted)]">{service.summary}</p>
                     <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4">
-                      <span className="text-xs font-medium text-[var(--muted)]">{service.tokenNote}</span>
+                      <span className="text-xs font-medium text-[var(--muted)]">{dynamicRateNote}</span>
                       <Link
                         href={`/services/${service.slug}`}
                         className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-bold text-[var(--blue-600)] hover:text-[var(--navy-900)]"
@@ -150,14 +207,16 @@ export default function ServicesPage() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              {PLACEHOLDER_TOKEN_PACKS.map((pack) => (
+              {packs.map((pack) => (
                 <div
                   key={pack.id}
                   className="flex flex-col rounded-2xl border border-[var(--border)] bg-white p-7 shadow-xs transition hover:border-[#005CB9]/40 hover:shadow-md"
                 >
                   <div className="mb-4 flex items-center justify-between gap-3">
                     <h3 className="m-0 text-xl font-extrabold text-[var(--navy-950)]">{pack.name}</h3>
-                    <span className="badge badge-info font-mono">{pack.tokens} Shares</span>
+                    <span className="badge badge-info font-mono">
+                      {pack.tokens.toLocaleString('en-US')} Shares
+                    </span>
                   </div>
                   <div className="mb-4 flex flex-wrap items-baseline gap-4">
                     <span className="text-3xl font-extrabold text-[var(--navy-950)]">{pack.priceUsd}</span>
