@@ -61,13 +61,14 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="flex min-h-screen flex-col">
         <Script
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-N6497NSP"
+          src="https://www.googletagmanager.com/gtag/js?id=G-95VR526D4T"
           strategy="afterInteractive"
         />
-        <Script id="google-tag-init" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="afterInteractive">
           {`window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`}
+gtag('js', new Date());
+gtag('config', 'G-95VR526D4T');`}
         </Script>
         <AuthProvider>
           {children}
